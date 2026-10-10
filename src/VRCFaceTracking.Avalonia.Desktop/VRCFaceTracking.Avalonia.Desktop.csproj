@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
     <PropertyGroup>
         <OutputType>WinExe</OutputType>
         <EnableWindowsTargeting>true</EnableWindowsTargeting>
@@ -6,6 +6,27 @@
         <ApplicationIcon>WindowIcon.ico</ApplicationIcon>
         <PackageIcon>logo_128.png</PackageIcon>
         <TargetFramework>net10.0</TargetFramework>
+    </PropertyGroup>
+
+    <!-- Platform detection: prefer RuntimeIdentifier, fall back to host OS -->
+    <PropertyGroup Condition=" '$(RuntimeIdentifier)' != '' ">
+        <VrcftTargetOS Condition="$(RuntimeIdentifier.StartsWith('win'))">WINDOWS</VrcftTargetOS>
+        <VrcftTargetOS Condition="$(RuntimeIdentifier.StartsWith('linux'))">LINUX</VrcftTargetOS>
+        <VrcftTargetOS Condition="$(RuntimeIdentifier.StartsWith('osx'))">MACOS</VrcftTargetOS>
+    </PropertyGroup>
+    <PropertyGroup Condition=" '$(VrcftTargetOS)' == '' ">
+        <VrcftTargetOS Condition="$([MSBuild]::IsOSPlatform('Windows'))">WINDOWS</VrcftTargetOS>
+        <VrcftTargetOS Condition="$([MSBuild]::IsOSPlatform('Linux'))">LINUX</VrcftTargetOS>
+        <VrcftTargetOS Condition="$([MSBuild]::IsOSPlatform('OSX'))">MACOS</VrcftTargetOS>
+    </PropertyGroup>
+
+    <!-- Per-Configuration Defines -->
+    <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
+        <DefineConstants>$(DefineConstants);TRACE;$(VrcftTargetOS);DEBUG</DefineConstants>
+    </PropertyGroup>
+    <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
+        <DefineConstants>$(DefineConstants);TRACE;$(VrcftTargetOS)</DefineConstants>
+        <Optimize>true</Optimize>
     </PropertyGroup>
 
     <!-- Packages -->
