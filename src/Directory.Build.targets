@@ -1,8 +1,16 @@
 <Project>
-  <!-- Pin C# 13: C# 14 (.NET 10 SDK) first-class span overload resolution breaks
-       char[].Reverse() LINQ chains in submodule code (CS0023). Targets are evaluated
-       after the project body, so this overrides LangVersion=latestmajor. -->
+  <!-- Pin the C# language version for everything under src/, including submodule code.
+
+       History: this used to pin 13 because C# 14's first-class span overload
+       resolution broke char[].Reverse() LINQ chains in the old submodule
+       (CS0023). Mainline VRCFaceTracking fixed that code, and its new
+       InstallTrackedTrackingModule uses the C# 14 'field' keyword, so 13 no
+       longer works. Pin 14 explicitly instead of latestmajor so a future SDK
+       bump cannot silently change overload resolution again.
+
+       Targets are evaluated after the project body, so this overrides any
+       LangVersion the projects set themselves. -->
   <PropertyGroup>
-    <LangVersion>13</LangVersion>
+    <LangVersion>14</LangVersion>
   </PropertyGroup>
 </Project>
