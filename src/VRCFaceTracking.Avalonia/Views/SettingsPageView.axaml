@@ -1,33 +1,35 @@
 <UserControl
-    d:DesignHeight="1024"
+    d:DesignHeight="900"
     d:DesignWidth="1024"
     mc:Ignorable="d"
     x:Class="VRCFaceTracking.Avalonia.Views.SettingsPageView"
     x:DataType="vm:SettingsPageViewModel"
     xmlns="https://github.com/avaloniaui"
+    xmlns:assets="clr-namespace:VRCFaceTracking.Avalonia.Assets"
     xmlns:controls="clr-namespace:VRCFaceTracking.Avalonia.Controls"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:assets="clr-namespace:VRCFaceTracking.Avalonia.Assets"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:vm="clr-namespace:VRCFaceTracking.Avalonia.ViewModels.SplitViewPane"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <ScrollViewer>
         <StackPanel Classes="Page">
-            <TextBlock Classes="Header" Text="Settings" />
+            <TextBlock Classes="Header"
+                       x:Name="SettingsHeader"
+                       Text="{x:Static assets:Resources.Shell_Settings_Content}" />
 
             <controls:SettingsBlock Description="{x:Static assets:Resources.ThemeSettings_Description}"
                                     Title="{x:Static assets:Resources.ThemeSettings_Header}"
                                     IconPath="DarkLightTheme">
                 <controls:SettingsBlock.SettingsContent>
-                    <ComboBox VerticalAlignment="Center" x:Name="ThemeCombo" />
+                    <ComboBox Width="190" VerticalAlignment="Center" x:Name="ThemeCombo" />
                 </controls:SettingsBlock.SettingsContent>
             </controls:SettingsBlock>
 
-            <controls:SettingsBlock Description="Set the app's language. Requires a restart for some elements."
-                                    Title="Language"
+            <controls:SettingsBlock Description="{x:Static assets:Resources.Settings_Language_Description}"
+                                    Title="{x:Static assets:Resources.Settings_Language_Header}"
                                     IconPath="LanguageRegular">
                 <controls:SettingsBlock.SettingsContent>
-                    <ComboBox VerticalAlignment="Center" x:Name="LangCombo">
+                    <ComboBox Width="190" VerticalAlignment="Center" x:Name="LangCombo">
                         <ComboBoxItem Content="Default" x:Name="DefaultLanguage" />
                         <ComboBoxItem Content="English" x:Name="en" />
                         <ComboBoxItem Content="Español" x:Name="es" />
@@ -42,36 +44,27 @@
                                     Title="{x:Static assets:Resources.OscSettings_Header}"
                                     IconPath="WirelessRegular">
                 <controls:SettingsBlock.SettingsContent>
-                    <StackPanel
-                        Orientation="Horizontal"
-                        Spacing="12"
-                        VerticalAlignment="Center">
-                        <StackPanel MinWidth="150" Spacing="12">
-                            <TextBlock FontSize="15">Receive Port</TextBlock>
-                            <TextBox
-                                Text="{Binding OscTarget.InPort, Mode=TwoWay, UpdateSourceTrigger=LostFocus, FallbackValue='9001'}"
-                                Watermark="Input the receive port..."
-                                x:Name="OscTargetInPort" />
+                    <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                        <StackPanel Spacing="4">
+                            <TextBlock Classes="Muted" FontSize="11.5" Text="{x:Static assets:Resources.Settings_OscReceivePort}" />
+                            <TextBox Width="96"
+                                     Text="{Binding OscTarget.InPort, Mode=TwoWay, UpdateSourceTrigger=LostFocus, FallbackValue='9001'}"
+                                     Watermark="9001"
+                                     x:Name="OscTargetInPort" />
                         </StackPanel>
-                        <StackPanel
-                            MinWidth="150"
-                            Spacing="12"
-                            VerticalAlignment="Center">
-                            <TextBlock FontSize="15">IP Address</TextBlock>
-                            <TextBox
-                                Text="{Binding OscTarget.DestinationAddress, Mode=TwoWay, UpdateSourceTrigger=LostFocus, FallbackValue='127.0.0.1'}"
-                                Watermark="Input the target IP..."
-                                x:Name="OscTargetIpAddress" />
+                        <StackPanel Spacing="4">
+                            <TextBlock Classes="Muted" FontSize="11.5" Text="{x:Static assets:Resources.Settings_OscIpAddress}" />
+                            <TextBox Width="148"
+                                     Text="{Binding OscTarget.DestinationAddress, Mode=TwoWay, UpdateSourceTrigger=LostFocus, FallbackValue='127.0.0.1'}"
+                                     Watermark="127.0.0.1"
+                                     x:Name="OscTargetIpAddress" />
                         </StackPanel>
-                        <StackPanel
-                            MinWidth="150"
-                            Spacing="12"
-                            VerticalAlignment="Center">
-                            <TextBlock FontSize="15">Send Port</TextBlock>
-                            <TextBox
-                                Text="{Binding OscTarget.OutPort, Mode=TwoWay, UpdateSourceTrigger=LostFocus, FallbackValue='9000'}"
-                                Watermark="Input the send port..."
-                                x:Name="OscTargetOutPort" />
+                        <StackPanel Spacing="4">
+                            <TextBlock Classes="Muted" FontSize="11.5" Text="{x:Static assets:Resources.Settings_OscSendPort}" />
+                            <TextBox Width="96"
+                                     Text="{Binding OscTarget.OutPort, Mode=TwoWay, UpdateSourceTrigger=LostFocus, FallbackValue='9000'}"
+                                     Watermark="9000"
+                                     x:Name="OscTargetOutPort" />
                         </StackPanel>
                     </StackPanel>
                 </controls:SettingsBlock.SettingsContent>
@@ -81,7 +74,7 @@
                 Description="{x:Static assets:Resources.AutoStartSettings_Description}"
                 SettingToggled="{Binding IsAutoStartEnabled, Mode=TwoWay}"
                 Title="{x:Static assets:Resources.AutoStartSettings_Header}"
-                IconPath="PowerRegular"/>
+                IconPath="PowerRegular" />
 
             <controls:SettingsExpanderToggle
                 Description="{x:Static assets:Resources.RiskySettings_Description}"
@@ -89,56 +82,59 @@
                 Title="{x:Static assets:Resources.RiskySettings_Header}"
                 IconPath="WarningRegular">
                 <controls:SettingsExpanderToggle.ExpanderContent>
-                    <StackPanel>
-                        <Grid
-                            ColumnDefinitions="*,Auto"
-                            Grid.Row="0"
-                            Margin="0,0,0,12">
-                            <StackPanel Grid.Column="0">
-                                <TextBlock
-                                    FontWeight="Bold"
-                                    Text="{x:Static assets:Resources.ForceRelevancyToggle_Header}"
-                                    VerticalAlignment="Center" />
-                                <TextBlock Text="{x:Static assets:Resources.ForceRelevancyToggle_Description}" VerticalAlignment="Center" />
-                            </StackPanel>
-                            <ToggleSwitch
-                                Grid.Column="1"
-                                IsChecked="{Binding AllRelevantDebug}"
-                                VerticalAlignment="Top" />
-                        </Grid>
+                    <StackPanel Spacing="10">
+                        <Border Classes="SubCard" Padding="14,12">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                                <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                    <TextBlock FontWeight="SemiBold"
+                                               FontSize="13.5"
+                                               Text="{x:Static assets:Resources.ForceRelevancyToggle_Header}" />
+                                    <TextBlock Classes="Muted"
+                                               TextWrapping="Wrap"
+                                               Text="{x:Static assets:Resources.ForceRelevancyToggle_Description}" />
+                                </StackPanel>
+                                <ToggleSwitch Grid.Column="1"
+                                              OnContent=""
+                                              OffContent=""
+                                              IsChecked="{Binding AllRelevantDebug}"
+                                              VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
 
-                        <Grid
-                            ColumnDefinitions="*,Auto"
-                            Grid.Row="1"
-                            Margin="0,0,0,12">
-                            <StackPanel Grid.Column="0">
-                                <TextBlock
-                                    FontWeight="Bold"
-                                    Text="{x:Static assets:Resources.ForceReInitButton_Header}"
-                                    VerticalAlignment="Center" />
-                                <TextBlock Text="{x:Static assets:Resources.ForceReInitButton_Description}" VerticalAlignment="Center" />
-                            </StackPanel>
-                            <Button
-                                Click="ReInit_OnClick"
-                                Content="{x:Static assets:Resources.ReInitButton_Content}"
-                                Grid.Column="1"
-                                VerticalAlignment="Top" />
-                        </Grid>
+                        <Border Classes="SubCard" Padding="14,12">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                                <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                    <TextBlock FontWeight="SemiBold"
+                                               FontSize="13.5"
+                                               Text="{x:Static assets:Resources.ForceReInitButton_Header}" />
+                                    <TextBlock Classes="Muted"
+                                               TextWrapping="Wrap"
+                                               Text="{x:Static assets:Resources.ForceReInitButton_Description}" />
+                                </StackPanel>
+                                <Button Grid.Column="1"
+                                        Click="ReInit_OnClick"
+                                        Content="{x:Static assets:Resources.ReInitButton_Content}"
+                                        VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
 
-                        <Grid ColumnDefinitions="*,Auto" Grid.Row="2">
-                            <StackPanel Grid.Column="0">
-                                <TextBlock
-                                    FontWeight="Bold"
-                                    Text="{x:Static assets:Resources.ResetVRCFTButton_Header}"
-                                    VerticalAlignment="Center" />
-                                <TextBlock Text="{x:Static assets:Resources.ResetVRCFTButton_Description}" VerticalAlignment="Center" />
-                            </StackPanel>
-                            <Button
-                                Click="Reset_OnClick"
-                                Content="{x:Static assets:Resources.ResetButton_Content}"
-                                Grid.Column="1"
-                                VerticalAlignment="Top" />
-                        </Grid>
+                        <Border Classes="SubCard" Padding="14,12">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                                <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                                    <TextBlock FontWeight="SemiBold"
+                                               FontSize="13.5"
+                                               Text="{x:Static assets:Resources.ResetVRCFTButton_Header}" />
+                                    <TextBlock Classes="Muted"
+                                               TextWrapping="Wrap"
+                                               Text="{x:Static assets:Resources.ResetVRCFTButton_Description}" />
+                                </StackPanel>
+                                <Button Grid.Column="1"
+                                        Classes="Danger"
+                                        Click="Reset_OnClick"
+                                        Content="{x:Static assets:Resources.ResetButton_Content}"
+                                        VerticalAlignment="Center" />
+                            </Grid>
+                        </Border>
                     </StackPanel>
                 </controls:SettingsExpanderToggle.ExpanderContent>
             </controls:SettingsExpanderToggle>
@@ -147,26 +143,25 @@
                                        Title="{x:Static assets:Resources.HardwareDebug_Header}"
                                        IconPath="HeartPulseRegular">
                 <controls:SettingsExpander.ExpanderContent>
-                    <StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="12">
-                            <Border
+                    <StackPanel Orientation="Horizontal" Spacing="12">
+                        <Border Classes="SubCard"
+                                Padding="8"
                                 ClipToBounds="True"
                                 IsEnabled="{Binding HasUpperImage}"
                                 Width="300">
-                                <Image MaxWidth="300" Source="{Binding UpperImageSource}" />
-                            </Border>
+                            <Image MaxWidth="284" Source="{Binding UpperImageSource}" />
+                        </Border>
 
-                            <Border
+                        <Border Classes="SubCard"
+                                Padding="8"
                                 ClipToBounds="True"
                                 IsEnabled="{Binding HasLowerImage}"
                                 Width="300">
-                                <Image MaxWidth="300" Source="{Binding LowerImageSource}" />
-                            </Border>
-                        </StackPanel>
+                            <Image MaxWidth="284" Source="{Binding LowerImageSource}" />
+                        </Border>
                     </StackPanel>
                 </controls:SettingsExpander.ExpanderContent>
             </controls:SettingsExpander>
         </StackPanel>
     </ScrollViewer>
 </UserControl>
-

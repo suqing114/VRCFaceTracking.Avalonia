@@ -128,6 +128,16 @@ public partial class App : Application
         _host = hostBuilder.Build();
         Ioc.Default.ConfigureServices(_host.Services);
 
+        // Apply saved theme and language synchronously before constructing the UI so every page
+        // renders with the user's configured locale and theme on the very first frame.
+        var themeSelector = Ioc.Default.GetRequiredService<IThemeSelectorService>();
+        var languageSelector = Ioc.Default.GetRequiredService<ILanguageSelectorService>();
+        Task.Run(async () =>
+        {
+            await themeSelector.InitializeAsync().ConfigureAwait(false);
+            await languageSelector.InitializeAsync().ConfigureAwait(false);
+        }).GetAwaiter().GetResult();
+
         Task.Run(async () => await _host.StartAsync());
 
         var activation = Ioc.Default.GetRequiredService<IActivationService>();

@@ -2,32 +2,30 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="120"
              xmlns:controls="clr-namespace:VRCFaceTracking.Avalonia.Controls"
              xmlns:converters="clr-namespace:VRCFaceTracking.Avalonia.Converters"
              x:Class="VRCFaceTracking.Avalonia.Controls.SettingsBlock">
-  <Border Background="{DynamicResource SystemChromeMediumLowColor}"
-          CornerRadius="6"
-          Padding="15,5,15,5">
-    <Grid ColumnDefinitions="Auto,Auto,*,Auto"
-          VerticalAlignment="Center">
-      <PathIcon Data="{Binding IconPath, RelativeSource={RelativeSource AncestorType=controls:SettingsBlock}, Converter={x:Static converters:TypeConverters.IconConverter}}"
-                Grid.Column="0"
-                VerticalAlignment="Center"
-                Width="32"
-                Margin="10,10,20,10"/>
-      <StackPanel Grid.Column="1" HorizontalAlignment="Stretch" Margin="0,10,0,10">
+  <Border Classes="Card" Padding="18,14">
+    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16" VerticalAlignment="Center">
+      <Border Classes="IconBadge" Grid.Column="0">
+        <PathIcon Data="{Binding IconPath, RelativeSource={RelativeSource AncestorType=controls:SettingsBlock}, Converter={x:Static converters:TypeConverters.IconConverter}}"
+                  Width="18"
+                  Height="18"
+                  Foreground="{DynamicResource AccentBrush}"
+                  HorizontalAlignment="Center"
+                  VerticalAlignment="Center" />
+      </Border>
+      <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
         <TextBlock Text="{Binding Title, RelativeSource={RelativeSource AncestorType=controls:SettingsBlock}, FallbackValue='Setting'}"
-               FontSize="16"
-               FontWeight="SemiBold"
-               Margin="5"/>
+                   Classes="CardTitle" />
         <TextBlock Text="{Binding Description, RelativeSource={RelativeSource AncestorType=controls:SettingsBlock}, FallbackValue='Setting Description'}"
-                   FontSize="14"
-                   Foreground="{DynamicResource SystemChromeGrayColor}"
-                   Margin="5"/>
+                   Classes="Muted"
+                   TextWrapping="Wrap" />
       </StackPanel>
       <ContentPresenter Content="{Binding SettingsContent, RelativeSource={RelativeSource AncestorType=controls:SettingsBlock}}"
-                        Grid.Column="3"/>
+                        Grid.Column="2"
+                        VerticalAlignment="Center" />
     </Grid>
-  </Border>  
+  </Border>
 </UserControl>

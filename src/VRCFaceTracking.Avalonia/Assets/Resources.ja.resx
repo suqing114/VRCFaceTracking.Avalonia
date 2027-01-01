@@ -321,12 +321,135 @@
     <value>SteamVRの起動時に自動で起動します</value>
   </data>
   <data name="YourRating.Text" xml:space="preserve">
-    <value />
+    <value>自分の評価</value>
   </data>
   <data name="DragNDrop.DropFilesHere" xml:space="preserve">
-    <value />
+    <value>ここにファイルをドロップしてインストール</value>
   </data>
   <data name="DragNDrop.ReleaseFiles" xml:space="preserve">
-    <value />
+    <value>マウスを離すとモジュールを追加します</value>
+  </data>
+  <data name="Shell_Settings.Content" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="Channel_Eye" xml:space="preserve">
+    <value>アイトラ</value>
+  </data>
+  <data name="Channel_Face" xml:space="preserve">
+    <value>フェイストラ</value>
+  </data>
+  <data name="Channel_Head" xml:space="preserve">
+    <value>ヘッド</value>
+  </data>
+  <data name="Channel_Active" xml:space="preserve">
+    <value>稼働中</value>
+  </data>
+  <data name="Channel_Paused" xml:space="preserve">
+    <value>一時停止</value>
+  </data>
+  <data name="Home_ActiveModules_Header" xml:space="preserve">
+    <value>稼働中のモジュール</value>
+  </data>
+  <data name="Home_ModuleRouting_Header" xml:space="preserve">
+    <value>モジュール別チャネル設定</value>
+  </data>
+  <data name="Home_ModuleRouting_Description" xml:space="preserve">
+    <value>モジュールごとにアイトラ・フェイストラ・ヘッドを個別にオン/オフできます。優先度が高い順に割り当てられます。</value>
+  </data>
+  <data name="Home_ApplyAndReload" xml:space="preserve">
+    <value>適用して再読み込み</value>
+  </data>
+  <data name="Home_ReloadModules" xml:space="preserve">
+    <value>モジュール再読み込み</value>
+  </data>
+  <data name="Home_ManageModules" xml:space="preserve">
+    <value>モジュール管理</value>
+  </data>
+  <data name="Home_PendingChanges" xml:space="preserve">
+    <value>チャネル設定が変更されました</value>
+  </data>
+  <data name="Home_TrackingChannels_Header" xml:space="preserve">
+    <value>トラッキング状態</value>
+  </data>
+  <data name="Home_Status_On" xml:space="preserve">
+    <value>有効</value>
+  </data>
+  <data name="Home_Status_Off" xml:space="preserve">
+    <value>無効</value>
+  </data>
+  <data name="Module_EnableModule" xml:space="preserve">
+    <value>モジュールを有効化</value>
+  </data>
+  <data name="Module_EnableEye" xml:space="preserve">
+    <value>アイトラッキング</value>
+  </data>
+  <data name="Module_EnableEye_Desc" xml:space="preserve">
+    <value>このモジュールに視線・まばたき・目元表現の割り当てを許可します。</value>
+  </data>
+  <data name="Module_EnableFace" xml:space="preserve">
+    <value>フェイストラッキング</value>
+  </data>
+  <data name="Module_EnableFace_Desc" xml:space="preserve">
+    <value>このモジュールに口・顎・頬・舌などの表情データの割り当てを許可します。</value>
+  </data>
+  <data name="Module_EnableHead" xml:space="preserve">
+    <value>ヘッドトラッキング</value>
+  </data>
+  <data name="Module_EnableHead_Desc" xml:space="preserve">
+    <value>このモジュールから頭部の回転・位置データの送信を許可します。</value>
+  </data>
+  <data name="Module_LoadOrder" xml:space="preserve">
+    <value>読み込み優先度</value>
+  </data>
+  <data name="Module_ChannelSettings_Header" xml:space="preserve">
+    <value>トラッキングチャネルと優先度</value>
+  </data>
+  <data name="Module_Tab_Registry" xml:space="preserve">
+    <value>レジストリ</value>
+  </data>
+  <data name="Module_Tab_Installed" xml:space="preserve">
+    <value>インストール済み</value>
+  </data>
+  <data name="Module_SearchPlaceholder" xml:space="preserve">
+    <value>モジュール名・作者で検索...</value>
+  </data>
+  <data name="Module_ChangedNotice" xml:space="preserve">
+    <value>モジュール設定が変更されました。再読み込みで反映されます。</value>
+  </data>
+  <data name="Module_Options_Header" xml:space="preserve">
+    <value>モジュール操作</value>
+  </data>
+  <data name="Module_Info_Header" xml:space="preserve">
+    <value>モジュール詳細</value>
+  </data>
+  <data name="Module_InstallLocal_Button" xml:space="preserve">
+    <value>.zip を追加</value>
+  </data>
+  <data name="Module_OpenFolder_Button" xml:space="preserve">
+    <value>フォルダを開く</value>
+  </data>
+  <data name="Settings_Language_Header" xml:space="preserve">
+    <value>表示言語</value>
+  </data>
+  <data name="Settings_Language_Description" xml:space="preserve">
+    <value>アプリの表示言語を設定します（一部の要素は画面切り替え後に反映されます）</value>
+  </data>
+  <data name="Settings_OscReceivePort" xml:space="preserve">
+    <value>受信ポート</value>
+  </data>
+  <data name="Settings_OscIpAddress" xml:space="preserve">
+    <value>送信先 IP</value>
+  </data>
+  <data name="Settings_OscSendPort" xml:space="preserve">
+    <value>送信ポート</value>
+  </data>
+  <data name="Output_Copy" xml:space="preserve">
+    <value>コピー</value>
+  </data>
+  <data name="Output_Save" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="Output_OpenFolder" xml:space="preserve">
+    <value>フォルダを開く</value>
   </data>
 </root>

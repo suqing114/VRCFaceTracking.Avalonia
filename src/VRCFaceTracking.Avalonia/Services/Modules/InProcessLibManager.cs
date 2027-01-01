@@ -9,6 +9,7 @@ using System.Runtime.Loader;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using VRCFaceTracking.Avalonia.Models;
 using VRCFaceTracking.Core.Contracts.Services;
 using VRCFaceTracking.Core.Library;
 using VRCFaceTracking.Core.Services;
@@ -38,8 +39,9 @@ public sealed class InProcessLibManager : OrderedLibManagerBase
         _sendCoordinator = sendCoordinator;
     }
 
-    protected override Task<ModuleInitResult?> TryInitializeModuleAsync(string modulePath, bool eyeAvailable, bool expressionAvailable)
+    protected override Task<ModuleInitResult?> TryInitializeModuleAsync(ModuleEntry moduleEntry, bool eyeAvailable, bool expressionAvailable)
     {
+        var modulePath = moduleEntry.AssemblyLoadPath;
         var className = Path.GetFileNameWithoutExtension(modulePath);
         var loadContext = new AssemblyLoadContext(modulePath, isCollectible: true);
 
@@ -109,12 +111,17 @@ public sealed class InProcessLibManager : OrderedLibManagerBase
         module.ModuleInformation.UsingEye = eye;
         module.ModuleInformation.UsingExpression = expression;
 
-        var metadata = new ModuleMetadataInternal
+        var metadata = new ModuleRuntimeCard
         {
             Name = module.ModuleInformation.Name ?? className,
             StaticImages = module.ModuleInformation.StaticImages,
+            ModuleKey = moduleEntry.LoadOrderKey,
+            SupportsEye = eye,
+            SupportsExpression = expression,
+            SupportsHead = false,
             UsingEye = eye,
             UsingExpression = expression,
+            UsingHead = moduleEntry.EnableHead,
             Active = true,
         };
 
@@ -178,7 +185,7 @@ public sealed class InProcessLibManager : OrderedLibManagerBase
         ExtTrackingModule module,
         string className,
         AssemblyLoadContext loadContext,
-        ModuleMetadataInternal metadata,
+        ModuleRuntimeCard metadata,
         int coordinatorId) : IDisposable
     {
         private readonly CancellationTokenSource _cts = new();
@@ -188,7 +195,7 @@ public sealed class InProcessLibManager : OrderedLibManagerBase
         public ExtTrackingModule Module { get; } = module;
         public string ClassName { get; } = className;
         public AssemblyLoadContext LoadContext { get; } = loadContext;
-        public ModuleMetadataInternal Metadata { get; } = metadata;
+        public ModuleRuntimeCard Metadata { get; } = metadata;
         public int CoordinatorId { get; } = coordinatorId;
 
         public void Start(SendCoordinator sendCoordinator, ILogger logger)

@@ -1,85 +1,80 @@
 <UserControl
-    d:DesignHeight="450"
-    d:DesignWidth="800"
+    d:DesignHeight="600"
+    d:DesignWidth="960"
     mc:Ignorable="d"
     x:Class="VRCFaceTracking.Avalonia.Views.OutputPageView"
     x:DataType="vm:OutputPageViewModel"
     xmlns="https://github.com/avaloniaui"
-    xmlns:controls="clr-namespace:VRCFaceTracking.Avalonia.Controls"
-    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:assets="clr-namespace:VRCFaceTracking.Avalonia.Assets"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     xmlns:vm="clr-namespace:VRCFaceTracking.Avalonia.ViewModels.SplitViewPane"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-  <Grid Margin="24">
-    <Grid.RowDefinitions>
-      <RowDefinition Height="Auto" />
-      <RowDefinition Height="12" />
-      <RowDefinition Height="*" />
-    </Grid.RowDefinitions>
+    <Grid Margin="28,22,28,24" RowDefinitions="Auto,*" RowSpacing="14">
+        <!-- Header & Toolbar -->
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <TextBlock Grid.Column="0"
+                       Classes="Header"
+                       Text="{x:Static assets:Resources.Shell_Output_Content}"
+                       VerticalAlignment="Center" />
 
-    <StackPanel Grid.Row="0">
-      <TextBlock Classes="Header" Text="{x:Static assets:Resources.Shell_Output_Content}" />
-      <controls:ContentExample>
-        <StackPanel Orientation="Horizontal" Spacing="12">
-          <Button
-              Click="CopyRequested"
-              ToolTip.Tip="Copy the log's output to your clipboard"
-              x:Name="CopyButton">
-            <Button.Content>
-              <StackPanel Orientation="Vertical">
-                <PathIcon Data="{StaticResource DocumentCopyRegular}" Height="24" />
-              </StackPanel>
-            </Button.Content>
-          </Button>
-          <Button
-              Click="SaveRequested"
-              ToolTip.Tip="Save the log's output"
-              x:Name="SaveButton">
-            <Button.Content>
-              <StackPanel Orientation="Vertical">
-                <PathIcon Data="{StaticResource SaveRegular}" Height="24" />
-              </StackPanel>
-            </Button.Content>
-          </Button>
-          <Button
-             Click="OpenLogDirectory"
-             ToolTip.Tip="Open the logging directory"
-             x:Name="OpenLoggingDirectoryButton">
-            <Button.Content>
-              <StackPanel Orientation="Vertical">
-                <PathIcon Data="{StaticResource FolderOpenVerticalRegular}" Height="24" />
-              </StackPanel>
-            </Button.Content>
-          </Button>
-        </StackPanel>
-      </controls:ContentExample>
-    </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                <Button Click="CopyRequested"
+                        ToolTip.Tip="Copy the log's output to your clipboard"
+                        x:Name="CopyButton">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <PathIcon Data="{StaticResource DocumentCopyRegular}" Height="14" Width="14" />
+                        <TextBlock Text="{x:Static assets:Resources.Output_Copy}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Click="SaveRequested"
+                        ToolTip.Tip="Save the log's output"
+                        x:Name="SaveButton">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <PathIcon Data="{StaticResource SaveRegular}" Height="14" Width="14" />
+                        <TextBlock Text="{x:Static assets:Resources.Output_Save}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Click="OpenLogDirectory"
+                        ToolTip.Tip="Open the logging directory"
+                        x:Name="OpenLoggingDirectoryButton">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <PathIcon Data="{StaticResource FolderOpenVerticalRegular}" Height="14" Width="14" />
+                        <TextBlock Text="{x:Static assets:Resources.Output_OpenFolder}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
 
-    <controls:ContentExample Grid.Row="2">
-      <ScrollViewer
-          HorizontalScrollBarVisibility="Auto"
-          IsTabStop="False"
-          VerticalScrollBarVisibility="Auto"
-          x:Name="LogScroller">
-        <StackPanel
-            HorizontalAlignment="Stretch"
-            Orientation="Vertical"
-            VerticalAlignment="Stretch">
-          <ItemsControl
-              HorizontalAlignment="Stretch"
-              ItemsSource="{Binding View.FilteredLog}"
-              VerticalAlignment="Stretch">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate>
-                <TextBlock Text="{Binding}" />
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-        </StackPanel>
-      </ScrollViewer>
-    </controls:ContentExample>
-  </Grid>
-  
+        <!-- Terminal Console Card -->
+        <Border Grid.Row="1"
+                Background="{DynamicResource ConsoleBackgroundBrush}"
+                BorderBrush="{DynamicResource CardBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="12"
+                Padding="16,14">
+            <ScrollViewer
+                HorizontalScrollBarVisibility="Auto"
+                IsTabStop="False"
+                VerticalScrollBarVisibility="Auto"
+                x:Name="LogScroller">
+                <ItemsControl
+                    HorizontalAlignment="Stretch"
+                    ItemsSource="{Binding View.FilteredLog}"
+                    VerticalAlignment="Stretch">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <SelectableTextBlock
+                                Classes="Mono"
+                                FontSize="12.5"
+                                LineHeight="19"
+                                Foreground="{DynamicResource ConsoleForegroundBrush}"
+                                Text="{Binding}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+    </Grid>
 </UserControl>

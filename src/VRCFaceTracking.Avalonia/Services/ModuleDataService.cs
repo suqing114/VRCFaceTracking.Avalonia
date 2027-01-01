@@ -243,6 +243,9 @@ public class ModuleDataService : IModuleDataService
             {
                 module.Order = preference.Order;
                 module.Instantiatable = preference.Enabled;
+                module.EnableEye = preference.EnableEye ?? true;
+                module.EnableExpression = preference.EnableExpression ?? true;
+                module.EnableHead = preference.EnableHead ?? true;
             }
         }
 
@@ -256,7 +259,12 @@ public class ModuleDataService : IModuleDataService
     {
         var preferences = modulesToSave.ToDictionary(
             m => m.LoadOrderKey,
-            m => new ModuleLoadPreference(m.Order, m.Instantiatable));
+            m => new ModuleLoadPreference(
+                m.Order,
+                m.Instantiatable,
+                m.EnableEye,
+                m.EnableExpression,
+                m.EnableHead));
 
         await _loadOrderLock.WaitAsync();
         try
@@ -291,5 +299,10 @@ public class ModuleDataService : IModuleDataService
         return [];
     }
 
-    private sealed record ModuleLoadPreference(int Order, bool Enabled);
+    private sealed record ModuleLoadPreference(
+        int Order,
+        bool Enabled,
+        bool? EnableEye = null,
+        bool? EnableExpression = null,
+        bool? EnableHead = null);
 }

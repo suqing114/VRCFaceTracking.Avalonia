@@ -1,18 +1,18 @@
 ﻿<UserControl
-    d:DesignHeight="450"
-    d:DesignWidth="800"
+    d:DesignHeight="720"
+    d:DesignWidth="960"
     mc:Ignorable="d"
     x:Class="VRCFaceTracking.Avalonia.Views.HomePageView"
     x:DataType="viewModels:HomePageViewModel"
     xmlns="https://github.com/avaloniaui"
+    xmlns:assets="clr-namespace:VRCFaceTracking.Avalonia.Assets"
+    xmlns:controls="clr-namespace:VRCFaceTracking.Avalonia.Controls"
+    xmlns:coreModels="clr-namespace:VRCFaceTracking;assembly=VRCFaceTracking.Core"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:helpers="clr-namespace:VRCFaceTracking.Helpers"
-    xmlns:assets="clr-namespace:VRCFaceTracking.Avalonia.Assets"
+    xmlns:localModels="clr-namespace:VRCFaceTracking.Avalonia.Models"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    xmlns:models="clr-namespace:VRCFaceTracking;assembly=VRCFaceTracking.Core"
-    xmlns:controls="clr-namespace:VRCFaceTracking.Avalonia.Controls"
     xmlns:viewModels="clr-namespace:VRCFaceTracking.Avalonia.ViewModels.SplitViewPane"
-    xmlns:views="clr-namespace:VRCFaceTracking.Avalonia.Views"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <UserControl.Resources>
@@ -21,248 +21,409 @@
 
     <ScrollViewer>
         <StackPanel Classes="Page">
-            <TextBlock
-                Classes="Header"
-                Text="{x:Static assets:Resources.Shell_Main_Content}" />
+            <!-- Header Bar -->
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <StackPanel Grid.Column="0" Spacing="6">
+                    <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                        <TextBlock Classes="Header"
+                                   Text="{x:Static assets:Resources.Shell_Main_Content}"
+                                   VerticalAlignment="Center" />
 
-            <ItemsControl ItemsSource="{Binding LibManager.LoadedModulesMetadata}">
-                <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="models:ModuleMetadataInternal">
-                        <Border>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <ItemsControl Grid.Column="0" ItemsSource="{Binding StaticImages, Converter={StaticResource ImageConverter}}">
-                                    <ItemsControl.ItemsPanel>
-                                        <ItemsPanelTemplate>
-                                            <StackPanel Orientation="Horizontal" />
-                                        </ItemsPanelTemplate>
-                                    </ItemsControl.ItemsPanel>
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <Border Margin="0,12,0,0">
-                                                <Image
-                                                    Height="150"
-                                                    HorizontalAlignment="Stretch"
-                                                    Margin="0,0,8,0"
-                                                    Source="{Binding}"
-                                                    Stretch="UniformToFill"
-                                                    VerticalAlignment="Top" />
-                                            </Border>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                              <StackPanel
-                                    Margin="28,0,0,0"
-                                    Grid.Column="1"
-                                    Orientation="Vertical"
-                                    Spacing="6"
-                                    VerticalAlignment="Center">
-                                    <TextBlock
-                                        FontSize="30"
-                                        FontWeight="Bold"
-                                        Text="{Binding Name, Mode=OneWay}" />
-                                  <TextBlock
-                                      IsVisible="{Binding UsingEye, Mode=OneWay}"
-                                      Text="{x:Static assets:Resources.EyeTrackingActive_Text}"
-                                      x:Name="EyeTrackingActive" />
-                                  <TextBlock
-                                      IsVisible="{Binding UsingExpression, Mode=OneWay}"
-                                      Text="{x:Static assets:Resources.FaceTrackingActive_Text}"
-                                      x:Name="FaceTrackingActive" />
-                                </StackPanel>
-                                <StackPanel
-                                    Grid.Column="3"
-                                    Orientation="Horizontal"
-                                    VerticalAlignment="Center">
-                                    <ToggleButton
-                                        Content="Toggle Tracking"
-                                        IsEnabled="{Binding Active, Mode=TwoWay}"
-                                        Padding="15"
-                                        x:Name="ToggleTracking" />
-                                </StackPanel>
-                            </Grid>
+                        <!-- Live Global Eye Status Chip -->
+                        <Border Classes="StatusBadge"
+                                Background="{DynamicResource EyeTintBrush}"
+                                BorderBrush="{DynamicResource EyeBorderBrush}"
+                                IsVisible="{Binding IsEyeTrackingActive}"
+                                VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Ellipse Width="7" Height="7" Fill="{DynamicResource EyeAccentBrush}" VerticalAlignment="Center" />
+                                <TextBlock Text="{x:Static assets:Resources.Channel_Eye}"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource EyeAccentBrush}"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
                         </Border>
-                    </DataTemplate>
-                </ItemsControl.ItemTemplate>
-            </ItemsControl>
 
-            <controls:ContentExample IsVisible="{Binding NoModulesInstalled}"
-                                     Padding="0,15,15,15">
+                        <!-- Live Global Face Status Chip -->
+                        <Border Classes="StatusBadge"
+                                Background="{DynamicResource FaceTintBrush}"
+                                BorderBrush="{DynamicResource FaceBorderBrush}"
+                                IsVisible="{Binding IsExpressionTrackingActive}"
+                                VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <Ellipse Width="7" Height="7" Fill="{DynamicResource FaceAccentBrush}" VerticalAlignment="Center" />
+                                <TextBlock Text="{x:Static assets:Resources.Channel_Face}"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource FaceAccentBrush}"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Button Command="{Binding ReloadModulesCommand}"
+                            IsEnabled="{Binding !IsReloadingModules}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <PathIcon Data="{StaticResource RefreshRegular}" Width="14" Height="14" />
+                            <TextBlock Text="{x:Static assets:Resources.Home_ReloadModules}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="Primary"
+                            Command="{Binding NavigateToModulesCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <PathIcon Data="{StaticResource ArrowDownloadRegular}" Width="14" Height="14" Foreground="White" />
+                            <TextBlock Text="{x:Static assets:Resources.Home_ManageModules}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <!-- No Modules Installed Warning -->
+            <Border Classes="Card"
+                    Background="{DynamicResource WarningTintBrush}"
+                    BorderBrush="{DynamicResource WarningBorderBrush}"
+                    IsVisible="{Binding NoModulesInstalled}">
                 <controls:WarningBlock
                     Caption="{x:Static assets:Resources.no_modules_installed_warning_ButtonText}"
                     DismissCommand="{Binding DismissWarningCommand}"
                     Header="{x:Static assets:Resources.no_modules_installed_warning_Title}"
                     NavigateCommand="{Binding NavigateToModulesCommand}"
                     Subheader="{x:Static assets:Resources.no_modules_installed_warning_Description}" />
-            </controls:ContentExample>
+            </Border>
 
-            <controls:ContentExample Padding="0,15,15,15">
-                <Grid VerticalAlignment="Center">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <PathIcon Data="{StaticResource WirelessRegular}"
-                              Width="32"
-                              Margin="30,30,30,30"
-                              Grid.Column="0"/>
-                    <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center" Orientation="Vertical">
-                        <TextBlock
-                            FontSize="16"
-                            FontWeight="SemiBold"
-                            x:Name="OscStatus">
-                            OSC Status
-                        </TextBlock>
-                        <StackPanel Orientation="Horizontal" Spacing="5">
-                            <TextBlock Text="{x:Static assets:Resources.Listening_on_Port_Text}" x:Name="ListeningOnPort"
-                                        FontSize="14"
-                                        Foreground="{DynamicResource SystemChromeGrayColor}"/>
-                            <TextBlock Text="{Binding OscTarget.InPort, Mode=OneWay}"
-                                        FontSize="14"
-                                        Foreground="{DynamicResource SystemChromeGrayColor}"/>
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Spacing="5">
-                            <TextBlock Text="{x:Static assets:Resources.Sending_on_Port_Text}" x:Name="SendingOnPort"
-                                        FontSize="14"
-                                        Foreground="{DynamicResource SystemChromeGrayColor}"/>
-                            <TextBlock Text="{Binding OscTarget.OutPort, Mode=OneWay}"
-                                        FontSize="14"
-                                        Foreground="{DynamicResource SystemChromeGrayColor}"/>
-                        </StackPanel>
-                    </StackPanel>
+            <!-- Active Running Modules (Live Per-Module Toggles) -->
+            <StackPanel Spacing="10">
+                <TextBlock Classes="SectionTitle" Text="{x:Static assets:Resources.Home_ActiveModules_Header}" />
 
-                    <StackPanel
-                        Grid.Column="3"
-                        Orientation="Vertical"
-                        Spacing="6"
-                        VerticalAlignment="Center">
-                        <StackPanel
-                            HorizontalAlignment="Right"
-                            Orientation="Horizontal"
-                            Spacing="3">
-                            <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center">
-                                <Run Text="{Binding MessagesInPerSecCount, Mode=OneWay}" />
-                                <Run Text="{x:Static assets:Resources.msIncoming_Text}" />
-                            </TextBlock>
-                            <TextBlock
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Center"
-                                x:Name="MsIncoming" />
-                        </StackPanel>
-                        <StackPanel
-                            HorizontalAlignment="Right"
-                            Orientation="Horizontal"
-                            Spacing="3">
-                            <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center">
-                                <Run Text="{Binding MessagesOutPerSecCount, Mode=OneWay}" />
-                                <Run Text="{x:Static assets:Resources.msOutgoing_Text}" />
-                            </TextBlock>
-                            <TextBlock
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Center"
-                                x:Name="MsOutgoing" />
-                        </StackPanel>
-                    </StackPanel>
-                </Grid>
-            </controls:ContentExample>
+                <ItemsControl ItemsSource="{Binding LibManager.LoadedModulesMetadata}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Spacing="10" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.DataTemplates>
+                        <DataTemplate DataType="localModels:ModuleRuntimeCard">
+                            <Panel>
+                                <!-- Placeholder card (Initializing / No Modules Loaded) -->
+                                <Border Classes="Card"
+                                        IsVisible="{Binding IsPlaceholder}"
+                                        Padding="20,18">
+                                    <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center">
+                                        <Border Classes="IconBadge">
+                                            <PathIcon Data="{StaticResource CubeRegular}"
+                                                      Width="18"
+                                                      Height="18"
+                                                      Foreground="{DynamicResource AccentBrush}" />
+                                        </Border>
+                                        <TextBlock Text="{Binding Name, Mode=OneWay}"
+                                                   FontSize="15"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                                   VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Border>
 
-            <controls:ContentExample>
-                <Grid VerticalAlignment="Center">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                  <PathIcon Data="{StaticResource PersonRegular}"
-                            Width="32"
-                            Margin="15,30,30,30"
-                            Grid.Column="0"/>
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <StackPanel Orientation="Vertical" Spacing="6" VerticalAlignment="Center">
-                            <TextBlock
-                                FontSize="16"
-                                FontWeight="SemiBold"
-                                Text="{x:Static assets:Resources.AvatarStatus_Text}"
-                                x:Name="AvatarStatus" />
-                            <TextBlock Text="{Binding ParameterOutputService.AvatarInfo.Name}" x:Name="AvatarName"
-                                       FontSize="14"
-                                       Foreground="{DynamicResource SystemChromeGrayColor}"/>
-                            <TextBlock Text="{Binding ParameterOutputService.AvatarInfo.Id}" x:Name="AvatarId"
-                                       FontSize="14"
-                                       Foreground="{DynamicResource SystemChromeGrayColor}"/>
-                            <StackPanel
-                                IsVisible="{Binding IsTestAvatar}"
-                                Orientation="Horizontal"
-                                VerticalAlignment="Center"
-                                x:Name="LocalTestWarning">
-                                <TextBlock
-                                    Text="{x:Static assets:Resources.LocalTestAvatar_Text}"
-                                    VerticalAlignment="Center"
-                                    x:Name="LocalTestAvatar" />
-                                <Ellipse
-                                    Fill="Red"
-                                    Height="10"
-                                    Margin="5,0,0,0"
-                                    VerticalAlignment="Center"
-                                    Width="10" />
+                                <!-- Real Active Module Card -->
+                                <Border Classes="Card"
+                                        IsVisible="{Binding IsModule}"
+                                        Padding="16,14">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16" VerticalAlignment="Center">
+                                        <!-- Module Icon / Static Images -->
+                                        <Panel Grid.Column="0" VerticalAlignment="Center">
+                                            <ItemsControl IsVisible="{Binding HasStaticImages}"
+                                                          ItemsSource="{Binding StaticImages, Converter={StaticResource ImageConverter}}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <StackPanel Orientation="Horizontal" Spacing="8" />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Border Width="54"
+                                                                Height="54"
+                                                                CornerRadius="12"
+                                                                ClipToBounds="True"
+                                                                Background="{DynamicResource CardElevatedBrush}"
+                                                                BorderBrush="{DynamicResource CardBorderBrush}"
+                                                                BorderThickness="1">
+                                                            <Image Source="{Binding}" Stretch="UniformToFill" />
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+
+                                            <Border Width="54"
+                                                    Height="54"
+                                                    CornerRadius="12"
+                                                    IsVisible="{Binding HasNoStaticImages}"
+                                                    Background="{DynamicResource AccentTintBrush}"
+                                                    BorderBrush="{DynamicResource AccentBorderBrush}"
+                                                    BorderThickness="1">
+                                                <PathIcon Data="{StaticResource CubeRegular}"
+                                                          Width="24"
+                                                          Height="24"
+                                                          Foreground="{DynamicResource AccentBrush}" />
+                                            </Border>
+                                        </Panel>
+
+                                        <!-- Module Name & Live State -->
+                                        <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                                                <TextBlock FontSize="17"
+                                                           FontWeight="Bold"
+                                                           Foreground="{DynamicResource TextPrimaryBrush}"
+                                                           Text="{Binding Name, Mode=OneWay}"
+                                                           VerticalAlignment="Center" />
+
+                                                <Border Classes="StatusBadge"
+                                                        Padding="8,2"
+                                                        Background="{DynamicResource SuccessTintBrush}"
+                                                        BorderBrush="{DynamicResource SuccessBorderBrush}"
+                                                        IsVisible="{Binding Active}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                                        <Ellipse Width="6" Height="6" Fill="{DynamicResource SuccessBrush}" />
+                                                        <TextBlock FontSize="11"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="{DynamicResource SuccessBrush}"
+                                                                   Text="{x:Static assets:Resources.Channel_Active}" />
+                                                    </StackPanel>
+                                                </Border>
+
+                                                <Border Classes="StatusBadge"
+                                                        Padding="8,2"
+                                                        Background="{DynamicResource WarningTintBrush}"
+                                                        BorderBrush="{DynamicResource WarningBorderBrush}"
+                                                        IsVisible="{Binding !Active}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="5">
+                                                        <Ellipse Width="6" Height="6" Fill="{DynamicResource WarningBrush}" />
+                                                        <TextBlock FontSize="11"
+                                                                   FontWeight="SemiBold"
+                                                                   Foreground="{DynamicResource WarningBrush}"
+                                                                   Text="{x:Static assets:Resources.Channel_Paused}" />
+                                                    </StackPanel>
+                                                </Border>
+                                            </StackPanel>
+
+                                            <!-- Live Per-Module Channel Toggles -->
+                                            <WrapPanel Orientation="Horizontal" Margin="0,2,0,0">
+                                                <ToggleButton Classes="ChannelPill Eye"
+                                                              Margin="0,0,8,4"
+                                                              IsEnabled="{Binding SupportsEye}"
+                                                              IsChecked="{Binding UsingEye, Mode=TwoWay}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                                        <PathIcon Data="{StaticResource EyeTrackingRegular}" Width="13" Height="13" />
+                                                        <TextBlock Text="{x:Static assets:Resources.Channel_Eye}" VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                </ToggleButton>
+
+                                                <ToggleButton Classes="ChannelPill Face"
+                                                              Margin="0,0,8,4"
+                                                              IsEnabled="{Binding SupportsExpression}"
+                                                              IsChecked="{Binding UsingExpression, Mode=TwoWay}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                                        <PathIcon Data="{StaticResource EmojiRegular}" Width="13" Height="13" />
+                                                        <TextBlock Text="{x:Static assets:Resources.Channel_Face}" VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                </ToggleButton>
+
+                                                <ToggleButton Classes="ChannelPill Head"
+                                                              Margin="0,0,8,4"
+                                                              IsVisible="{Binding SupportsHead}"
+                                                              IsChecked="{Binding UsingHead, Mode=TwoWay}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                                        <PathIcon Data="{StaticResource PersonRegular}" Width="13" Height="13" />
+                                                        <TextBlock Text="{x:Static assets:Resources.Channel_Head}" VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                </ToggleButton>
+                                            </WrapPanel>
+                                        </StackPanel>
+
+                                        <!-- Master Active Switch -->
+                                        <ToggleSwitch Grid.Column="2"
+                                                      VerticalAlignment="Center"
+                                                      OnContent=""
+                                                      OffContent=""
+                                                      IsChecked="{Binding Active, Mode=TwoWay}"
+                                                      x:Name="ToggleTracking" />
+                                    </Grid>
+                                </Border>
+                            </Panel>
+                        </DataTemplate>
+
+                        <DataTemplate DataType="coreModels:ModuleMetadataInternal">
+                            <Border Classes="Card" Padding="16,14">
+                                <Grid ColumnDefinitions="*,Auto" VerticalAlignment="Center">
+                                    <TextBlock Grid.Column="0"
+                                               FontSize="16"
+                                               FontWeight="SemiBold"
+                                               Text="{Binding Name, Mode=OneWay}"
+                                               VerticalAlignment="Center" />
+                                    <ToggleSwitch Grid.Column="1"
+                                                  OnContent=""
+                                                  OffContent=""
+                                                  IsChecked="{Binding Active, Mode=TwoWay}" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.DataTemplates>
+                </ItemsControl>
+            </StackPanel>
+
+            <!-- Telemetry Strip: OSC Status & Avatar Status -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+                <!-- OSC Status Card -->
+                <Border Classes="Card" Grid.Column="0">
+                    <Grid RowDefinitions="Auto,*" RowSpacing="14">
+                        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                            <Border Classes="IconBadge" Grid.Column="0">
+                                <PathIcon Data="{StaticResource WirelessRegular}"
+                                          Width="18"
+                                          Height="18"
+                                          Foreground="{DynamicResource AccentBrush}" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Classes="CardTitle"
+                                           Text="{x:Static assets:Resources.OSCStatus_Text}"
+                                           x:Name="OscStatus" />
+                                <TextBlock Classes="Mono Muted"
+                                           FontSize="12"
+                                           Text="{Binding OscTarget.DestinationAddress, Mode=OneWay}" />
                             </StackPanel>
-                        </StackPanel>
-                    </StackPanel>
-
-                    <StackPanel
-                        Grid.Column="3"
-                        Orientation="Vertical"
-                        VerticalAlignment="Center">
-                        <StackPanel
-                            HorizontalAlignment="Right"
-                            Orientation="Horizontal"
-                            Spacing="3">
-                            <TextBlock
-                                HorizontalAlignment="Right"
-                                VerticalAlignment="Center"
-                                x:Name="CurrentParametersCount">
-                                <Run Text="{Binding CurrentParametersCount}" />
-                                <Run>Parameters</Run>
-                            </TextBlock>
-                        </StackPanel>
-                        <StackPanel
-                            IsVisible="{Binding IsLegacyAvatar}"
-                            Margin="0,5,0,0"
-                            Orientation="Horizontal"
-                            VerticalAlignment="Center"
-                            x:Name="LegacyParamsWarning">
-                            <Ellipse
-                                Fill="Orange"
-                                Height="10"
-                                Margin="0,0,5,0"
-                                VerticalAlignment="Center"
-                                Width="10" />
-                            <StackPanel
-                                HorizontalAlignment="Right"
-                                Orientation="Horizontal"
-                                Spacing="3"
-                                VerticalAlignment="Center">
-                                <TextBlock
-                                    HorizontalAlignment="Right"
+                            <Border Classes="StatusBadge"
+                                    Grid.Column="2"
                                     VerticalAlignment="Center"
-                                    x:Name="LegacyParametersCount">
-                                    <Run Text="{Binding LegacyParametersCount}" />
-                                    <Run Text="{x:Static assets:Resources.LegacyParameters_Text}" />
+                                    Background="{DynamicResource SuccessTintBrush}"
+                                    BorderBrush="{DynamicResource SuccessBorderBrush}"
+                                    IsVisible="{Binding IsOscSending}">
+                                <StackPanel Orientation="Horizontal" Spacing="5">
+                                    <Ellipse Width="6" Height="6" Fill="{DynamicResource SuccessBrush}" />
+                                    <TextBlock Text="LIVE"
+                                               FontSize="11"
+                                               FontWeight="Bold"
+                                               Foreground="{DynamicResource SuccessBrush}" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <Grid Grid.Row="1" ColumnDefinitions="*,*" ColumnSpacing="10">
+                            <Border Classes="SubCard" Grid.Column="0">
+                                <StackPanel Spacing="4">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <TextBlock Classes="Muted" FontSize="11.5" Text="{x:Static assets:Resources.Listening_on_Port_Text}" x:Name="ListeningOnPort" />
+                                        <TextBlock Classes="Mono" FontSize="12" FontWeight="SemiBold" Text="{Binding OscTarget.InPort, Mode=OneWay}" />
+                                    </StackPanel>
+                                    <TextBlock FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}">
+                                        <Run Text="{Binding MessagesInPerSecCount, Mode=OneWay}" />
+                                        <Run FontSize="12" FontWeight="Normal" Foreground="{DynamicResource TextMutedBrush}" Text=" " />
+                                        <Run FontSize="12" FontWeight="Normal" Foreground="{DynamicResource TextMutedBrush}" Text="{x:Static assets:Resources.msIncoming_Text}" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Classes="SubCard" Grid.Column="1">
+                                <StackPanel Spacing="4">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <TextBlock Classes="Muted" FontSize="11.5" Text="{x:Static assets:Resources.Sending_on_Port_Text}" x:Name="SendingOnPort" />
+                                        <TextBlock Classes="Mono" FontSize="12" FontWeight="SemiBold" Text="{Binding OscTarget.OutPort, Mode=OneWay}" />
+                                    </StackPanel>
+                                    <TextBlock FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}">
+                                        <Run Text="{Binding MessagesOutPerSecCount, Mode=OneWay}" />
+                                        <Run FontSize="12" FontWeight="Normal" Foreground="{DynamicResource TextMutedBrush}" Text=" " />
+                                        <Run FontSize="12" FontWeight="Normal" Foreground="{DynamicResource TextMutedBrush}" Text="{x:Static assets:Resources.msOutgoing_Text}" />
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- Avatar Status Card -->
+                <Border Classes="Card" Grid.Column="1">
+                    <Grid RowDefinitions="Auto,*" RowSpacing="14">
+                        <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                            <Border Classes="IconBadge"
+                                    Background="{DynamicResource FaceTintBrush}"
+                                    BorderBrush="{DynamicResource FaceBorderBrush}"
+                                    Grid.Column="0">
+                                <PathIcon Data="{StaticResource PersonRegular}"
+                                          Width="18"
+                                          Height="18"
+                                          Foreground="{DynamicResource FaceAccentBrush}" />
+                            </Border>
+                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                <TextBlock Classes="CardTitle"
+                                           Text="{x:Static assets:Resources.AvatarStatus_Text}"
+                                           x:Name="AvatarStatus" />
+                                <TextBlock Classes="Muted"
+                                           FontSize="12"
+                                           TextTrimming="CharacterEllipsis"
+                                           Text="{Binding AvatarDisplayName}"
+                                           x:Name="AvatarName" />
+                            </StackPanel>
+
+                            <Border Classes="StatusBadge" Grid.Column="2" VerticalAlignment="Center">
+                                <TextBlock FontSize="12" FontWeight="SemiBold" x:Name="CurrentParametersCount">
+                                    <Run Text="{Binding CurrentParametersCount}" />
+                                    <Run Text=" " />
+                                    <Run Foreground="{DynamicResource TextSecondaryBrush}" Text="{x:Static assets:Resources.Parameters_Text}" />
                                 </TextBlock>
-                            </StackPanel>
-                        </StackPanel>
-                    </StackPanel>
-                </Grid>
-            </controls:ContentExample>
+                            </Border>
+                        </Grid>
 
+                        <Border Classes="SubCard" Grid.Row="1">
+                            <StackPanel Spacing="6" VerticalAlignment="Center">
+                                <TextBlock Classes="Mono Muted"
+                                           FontSize="12"
+                                           TextTrimming="CharacterEllipsis"
+                                           Text="{Binding AvatarDisplayId}"
+                                           x:Name="AvatarId" />
+
+                                <WrapPanel Orientation="Horizontal">
+                                    <Border Classes="StatusBadge"
+                                            Margin="0,2,6,0"
+                                            Padding="8,2"
+                                            Background="{DynamicResource DangerTintBrush}"
+                                            BorderBrush="{DynamicResource DangerBorderBrush}"
+                                            IsVisible="{Binding IsTestAvatar}"
+                                            x:Name="LocalTestWarning">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <Ellipse Fill="{DynamicResource DangerBrush}" Width="6" Height="6" />
+                                            <TextBlock FontSize="11.5"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource DangerBrush}"
+                                                       Text="{x:Static assets:Resources.LocalTestAvatar_Text}"
+                                                       x:Name="LocalTestAvatar" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Classes="StatusBadge"
+                                            Margin="0,2,0,0"
+                                            Padding="8,2"
+                                            Background="{DynamicResource WarningTintBrush}"
+                                            BorderBrush="{DynamicResource WarningBorderBrush}"
+                                            IsVisible="{Binding IsLegacyAvatar}"
+                                            x:Name="LegacyParamsWarning">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <Ellipse Fill="{DynamicResource WarningBrush}" Width="6" Height="6" />
+                                            <TextBlock FontSize="11.5"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource WarningBrush}"
+                                                       x:Name="LegacyParametersCount">
+                                                <Run Text="{Binding LegacyParametersCount}" />
+                                                <Run Text=" " />
+                                                <Run Text="{x:Static assets:Resources.LegacyParameters_Text}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </Border>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Border>
+            </Grid>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

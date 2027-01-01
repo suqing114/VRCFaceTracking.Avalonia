@@ -29,7 +29,15 @@ public class ThemeSelectorService(ILocalSettingsService localSettingsService) : 
 
     public Task SetRequestedThemeAsync()
     {
-        Dispatcher.UIThread.Invoke(() => Application.Current!.RequestedThemeVariant = Theme);
+        if (Dispatcher.UIThread.CheckAccess())
+        {
+            Application.Current!.RequestedThemeVariant = Theme;
+        }
+        else
+        {
+            Dispatcher.UIThread.Post(() => Application.Current!.RequestedThemeVariant = Theme);
+        }
+
         return Task.CompletedTask;
     }
 

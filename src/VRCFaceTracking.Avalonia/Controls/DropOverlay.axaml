@@ -8,41 +8,52 @@
              x:Class="VRCFaceTracking.Avalonia.Controls.DropOverlay">
 
   <Border
-      x:Name ="ViewContainer"
-      CornerRadius="16 0 0 0"
+      x:Name="ViewContainer"
+      CornerRadius="14,0,0,0"
       IsVisible="{Binding IsOverlayVisible, RelativeSource={RelativeSource AncestorType=controls:DropOverlay}}"
-      Background="#80000000"
+      Background="#99090D16"
       ZIndex="1000"
       IsHitTestVisible="False">
     <Grid>
       <Border
-          Background="{DynamicResource SystemChromeMediumLowColor}"
-          BorderBrush="{DynamicResource SystemBaseMediumLowColor}"
+          Background="{DynamicResource CardBackgroundBrush}"
+          BorderBrush="{DynamicResource AccentBorderBrush}"
           BorderThickness="2"
-          CornerRadius="8"
-          Height="200"
+          CornerRadius="16"
+          Padding="36,30"
+          MinWidth="380"
           HorizontalAlignment="Center"
-          VerticalAlignment="Center"
-          Width="400">
+          VerticalAlignment="Center">
 
         <StackPanel
             HorizontalAlignment="Center"
-            Spacing="20"
+            Spacing="14"
             VerticalAlignment="Center">
 
-          <PathIcon
-              Data="{StaticResource ArrowDownloadRegular}"
-              Height="48"
-              Width="48" />
+          <Border Width="56"
+                  Height="56"
+                  CornerRadius="14"
+                  Background="{DynamicResource AccentTintBrush}"
+                  BorderBrush="{DynamicResource AccentBorderBrush}"
+                  BorderThickness="1"
+                  HorizontalAlignment="Center">
+            <PathIcon
+                Data="{StaticResource ArrowDownloadRegular}"
+                Height="26"
+                Width="26"
+                Foreground="{DynamicResource AccentBrush}" />
+          </Border>
 
           <TextBlock
-              FontSize="24"
-              FontWeight="SemiBold"
+              FontSize="20"
+              FontWeight="Bold"
+              Foreground="{DynamicResource TextPrimaryBrush}"
               HorizontalAlignment="Center"
               Text="{x:Static assets:Resources.DragNDrop_DropFilesHere}" />
 
           <TextBlock
-              FontSize="14"
+              Classes="Muted"
+              FontSize="13.5"
               HorizontalAlignment="Center"
               Text="{x:Static assets:Resources.DragNDrop_ReleaseFiles}" />
         </StackPanel>
@@ -50,4 +61,3 @@
     </Grid>
   </Border>
 </UserControl>
-

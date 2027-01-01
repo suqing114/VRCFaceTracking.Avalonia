@@ -1,3 +1,5 @@
+#nullable enable
+
 using System;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
@@ -21,20 +23,21 @@ namespace VRCFaceTracking.Avalonia.ViewModels.SplitViewPane;
 public partial class ModuleRegistryViewModel : ViewModelBase
 {
     private readonly DropOverlayService _dropOverlayService;
-    [ObservableProperty] private ModuleEntry _module;
+    [ObservableProperty] private ModuleEntry? _module;
     [ObservableProperty] private int _moduleRating;
 
     private readonly SemaphoreSlim _moduleRatingLock = new(1);
 
     [ObservableProperty] private bool _modulesDetected;
-
     [ObservableProperty] private bool _noRemoteModulesDetected;
+    [ObservableProperty] private bool _isLocalTabSelected;
 
-    private ModuleEntry[] _registryInfos;
+    private ModuleEntry[] _registryInfos = [];
 
     private bool _requestReinit;
+    private bool _isRenumbering;
 
-    [ObservableProperty] private string _searchText;
+    [ObservableProperty] private string _searchText = string.Empty;
 
     public ModuleRegistryViewModel()
     {
@@ -48,15 +51,15 @@ public partial class ModuleRegistryViewModel : ViewModelBase
         ModuleRegistryView.LocalModuleInstalled += LocalModuleInstalled;
         ModuleRegistryView.RemoteModuleInstalled += RemoteModuleInstalled;
 
-        _registryInfos = _moduleRegistryView.GetRemoteModules();
+        var remote = _moduleRegistryView.GetRemoteModules();
+        _noRemoteModulesDetected = remote == null;
+        _registryInfos = remote ?? [];
 
         ResetInstalledModulesList(true);
 
         InstalledModules.CollectionChanged += OnLocalModuleCollectionChanged;
 
-        _noRemoteModulesDetected = _registryInfos == null;
-
-        // Hide UI if the user has no remote modules (IE not internet connection) and no local modules
+        // Hide UI if the user has no remote modules (IE no internet connection) and no local modules
         _modulesDetected = !_noRemoteModulesDetected || InstalledModules.Count > 0;
 
         foreach (var module in _registryInfos) FilteredModuleInfos.Add(module);
@@ -103,14 +106,13 @@ public partial class ModuleRegistryViewModel : ViewModelBase
 
     private void ModuleRatingChanged(object? sender, PropertyChangedEventArgs args)
     {
-        if (args.PropertyName != "ModuleRating")
+        if (args.PropertyName != nameof(ModuleRating))
             return;
 
-        // Can't rate local modules
-        if (Module.IsLocal)
+        if (Module is null || Module.IsLocal)
             return;
 
-        _moduleDataService.SetMyRatingAsync(Module, ModuleRating);
+        _ = _moduleDataService.SetMyRatingAsync(Module, ModuleRating);
     }
 
     partial void OnSearchTextChanged(string value)
@@ -123,10 +125,10 @@ public partial class ModuleRegistryViewModel : ViewModelBase
         var filtered = string.IsNullOrWhiteSpace(SearchText)
             ? _registryInfos
             : _registryInfos.Where(m =>
-                m.ModuleName.Contains(SearchText, StringComparison.CurrentCultureIgnoreCase) ||
-                m.DllFileName.Contains(SearchText, StringComparison.CurrentCultureIgnoreCase) ||
-                m.AuthorName.Contains(SearchText, StringComparison.CurrentCultureIgnoreCase) ||
-                m.ModuleDescription.Contains(SearchText, StringComparison.CurrentCultureIgnoreCase));
+                (m.ModuleName?.Contains(SearchText, StringComparison.CurrentCultureIgnoreCase) ?? false) ||
+                (m.DllFileName?.Contains(SearchText, StringComparison.CurrentCultureIgnoreCase) ?? false) ||
+                (m.AuthorName?.Contains(SearchText, StringComparison.CurrentCultureIgnoreCase) ?? false) ||
+                (m.ModuleDescription?.Contains(SearchText, StringComparison.CurrentCultureIgnoreCase) ?? false));
 
         FilteredModuleInfos.Clear();
         foreach (var module in filtered) FilteredModuleInfos.Add(module);
@@ -152,26 +154,14 @@ public partial class ModuleRegistryViewModel : ViewModelBase
 
                 var myRating = await _moduleDataService.GetMyRatingAsync(module);
 
-                // We use a lock here because without it a race condition occurres
-                // when adding propertyChanged handlers.
-                // a handler might be added from another async call before this one
-                // finishes causing unwanted events firing.
                 await _moduleRatingLock.WaitAsync();
                 try
                 {
-                    // Check if the selected module is still the same one that we called
-                    // GetMyRatingAsync for.
-                    if (Module.ModuleId != module.ModuleId)
+                    if (Module?.ModuleId != module.ModuleId)
                         return;
 
-                    // Prevent events from firing
                     PropertyChanged -= ModuleRatingChanged;
-                    if (myRating != null)
-                        ModuleRating = (int)myRating;
-                    else
-                        ModuleRating = 0;
-
-                    // return the events back
+                    ModuleRating = myRating ?? 0;
                     PropertyChanged += ModuleRatingChanged;
                 }
                 finally
@@ -181,7 +171,6 @@ public partial class ModuleRegistryViewModel : ViewModelBase
             }
             catch (Exception e)
             {
-                // Registry unreachable or slow: show "not rated" instead of dying.
                 Console.Error.WriteLine($"Failed to load rating for module '{module.ModuleId}': {e}");
                 ModuleRating = 0;
             }
@@ -190,7 +179,7 @@ public partial class ModuleRegistryViewModel : ViewModelBase
 
     private void LocalModuleInstalled()
     {
-        _registryInfos = _moduleRegistryView.GetRemoteModules();
+        _registryInfos = _moduleRegistryView.GetRemoteModules() ?? [];
 
         ResetInstalledModulesList();
 
@@ -202,26 +191,24 @@ public partial class ModuleRegistryViewModel : ViewModelBase
 
     public async void OnLocalModuleCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
+        if (_isRenumbering) return;
+
         InstalledModules.CollectionChanged -= OnLocalModuleCollectionChanged;
-
-        RenumberModules();
-
         try
         {
-            var _installedModules = InstalledModules.ToList(); // Create a copy to avoid modification during save
-            await _moduleDataService.SaveInstalledModulesDataAsync(_installedModules);
+            RenumberModules();
+            var installedModules = InstalledModules.ToList();
+            await _moduleDataService.SaveInstalledModulesDataAsync(installedModules);
             RequestReinitialize();
         }
         finally
         {
-            // Re-enable the event handler
             InstalledModules.CollectionChanged += OnLocalModuleCollectionChanged;
         }
     }
 
     public async Task RemoteModuleInstalled(ModuleEntry module)
     {
-        // Upstream's installer tears down and reinitializes modules itself, so no restart or reinit request is needed.
         switch (module.InstallationState)
         {
             case InstallState.NotInstalled or InstallState.Outdated:
@@ -251,44 +238,95 @@ public partial class ModuleRegistryViewModel : ViewModelBase
     {
         var installedModules = _moduleDataService.GetInstalledModuleEntries();
 
-        InstalledModules.Clear();
-        var i = 0;
-        foreach (var installedModule in installedModules)
+        _isRenumbering = true;
+        try
         {
-            installedModule.PropertyChanged += OnLocalModulePropertyChanged;
-            InstalledModules.Add(installedModule);
+            foreach (var existing in InstalledModules)
+            {
+                existing.PropertyChanged -= OnLocalModulePropertyChanged;
+            }
+
+            InstalledModules.Clear();
+            foreach (var installedModule in installedModules)
+            {
+                installedModule.PropertyChanged += OnLocalModulePropertyChanged;
+                InstalledModules.Add(installedModule);
+            }
+
+            RenumberModules();
+            OnPropertyChanged(nameof(CorrectedModuleCount));
+        }
+        finally
+        {
+            _isRenumbering = false;
         }
 
-        RenumberModules();
         if (!suppressReinit)
             RequestReinitialize();
     }
 
-    private async void OnLocalModulePropertyChanged(object sender, PropertyChangedEventArgs e)
+    private async void OnLocalModulePropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (sender is not ModuleEntry module)
+        if (_isRenumbering || sender is not ModuleEntry module)
             return;
 
-        var desiredIndex = module.Order;
-        var currentIndex = InstalledModules.IndexOf(module);
+        if (e.PropertyName == nameof(ModuleEntry.Order))
+        {
+            var desiredIndex = Math.Clamp(module.Order, 0, Math.Max(0, InstalledModules.Count - 1));
+            var currentIndex = InstalledModules.IndexOf(module);
+            if (currentIndex >= 0 && desiredIndex != currentIndex)
+            {
+                _isRenumbering = true;
+                try
+                {
+                    InstalledModules.Move(currentIndex, desiredIndex);
+                    RenumberModules();
+                }
+                finally
+                {
+                    _isRenumbering = false;
+                }
 
-        if (desiredIndex >= 0 && desiredIndex < InstalledModules.Count)
-            InstalledModules.Move(currentIndex, desiredIndex);
+                RequestReinitialize();
+                await _moduleDataService.SaveInstalledModulesDataAsync(InstalledModules.ToList());
+            }
 
-        RenumberModules();
+            return;
+        }
 
-        var _installedModules = InstalledModules.ToList();
-        await _moduleDataService.SaveInstalledModulesDataAsync(_installedModules);
+        if (e.PropertyName is nameof(ModuleEntry.Instantiatable)
+            or nameof(ModuleEntry.EnableEye)
+            or nameof(ModuleEntry.EnableExpression)
+            or nameof(ModuleEntry.EnableHead))
+        {
+            RequestReinitialize();
+            await _moduleDataService.SaveInstalledModulesDataAsync(InstalledModules.ToList());
+        }
     }
 
     private void RenumberModules()
     {
-        for (var i = 0; i < InstalledModules.Count; i++) InstalledModules[i].Order = i;
+        var previous = _isRenumbering;
+        _isRenumbering = true;
+        try
+        {
+            for (var i = 0; i < InstalledModules.Count; i++)
+            {
+                InstalledModules[i].Order = i;
+            }
+        }
+        finally
+        {
+            _isRenumbering = previous;
+        }
     }
 
     public void OpenModuleUrl()
     {
-        URLHelpers.OpenUrl(_module.ModulePageUrl);
+        if (!string.IsNullOrWhiteSpace(_module?.ModulePageUrl))
+        {
+            URLHelpers.OpenUrl(_module.ModulePageUrl);
+        }
     }
 
     public void SetDropOverlay(bool show)
@@ -300,8 +338,14 @@ public partial class ModuleRegistryViewModel : ViewModelBase
     public void DetachedFromVisualTree()
     {
         ModuleRegistryView.ModuleSelected -= ModuleSelected;
-        _moduleDataService.SaveInstalledModulesDataAsync(InstalledModules);
+        ModuleRegistryView.LocalModuleInstalled -= LocalModuleInstalled;
+        ModuleRegistryView.RemoteModuleInstalled -= RemoteModuleInstalled;
+        foreach (var m in InstalledModules)
+        {
+            m.PropertyChanged -= OnLocalModulePropertyChanged;
+        }
 
+        _ = _moduleDataService.SaveInstalledModulesDataAsync(InstalledModules.ToList());
         ModuleTryReinitialize();
     }
 }

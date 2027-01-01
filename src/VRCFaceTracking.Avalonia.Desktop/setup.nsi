@@ -10,7 +10,7 @@
   !define NAME "VRCFaceTracking.Avalonia"
   !define APPFILE "VRCFaceTracking.Avalonia.Desktop.exe"
   !define PUBLISHER "dfgHiatus"
-  !define VERSION "1.1.1.0"
+  !define VERSION "1.2.0.0"
   !define SLUG "${NAME} v${VERSION}"
 
 ;--------------------------------

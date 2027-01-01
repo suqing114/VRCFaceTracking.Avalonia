@@ -1,70 +1,66 @@
 <Window
-  ExtendClientAreaTitleBarHeightHint="-1"
-  ExtendClientAreaToDecorationsHint="True"
-  Height="700"
-  Icon="/Assets/WindowIcon.ico"
-  MinHeight="300"
-  MinWidth="400"
-  SystemDecorations="Full"
-  Title="VRCFaceTracking"
-  Width="1100"
-  WindowStartupLocation="CenterScreen"
-  d:DesignHeight="700"
-  d:DesignWidth="800"
-  mc:Ignorable="d"
-  x:Name="Window"
-  x:Class="VRCFaceTracking.Avalonia.Views.MainWindow"
-  xmlns="https://github.com/avaloniaui"
-  xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-  xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-  xmlns:views="clr-namespace:VRCFaceTracking.Avalonia.Views"
-  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    Background="{DynamicResource ShellBackgroundBrush}"
+    ExtendClientAreaTitleBarHeightHint="38"
+    ExtendClientAreaToDecorationsHint="True"
+    Height="740"
+    Icon="/Assets/WindowIcon.ico"
+    MinHeight="500"
+    MinWidth="760"
+    SystemDecorations="Full"
+    Title="VRCFaceTracking"
+    Width="1180"
+    WindowStartupLocation="CenterScreen"
+    d:DesignHeight="740"
+    d:DesignWidth="1180"
+    mc:Ignorable="d"
+    x:Class="VRCFaceTracking.Avalonia.Views.MainWindow"
+    x:Name="Window"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:views="clr-namespace:VRCFaceTracking.Avalonia.Views"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-  <Window.Styles>
-    <Style Selector="Border.TitleBar">
-      <Setter Property="Background" Value="{DynamicResource SystemChromeLowColor}" />
-    </Style>
-  </Window.Styles>
+    <Window.Styles>
+        <Style Selector="Border.TitleBar">
+            <Setter Property="Background" Value="{DynamicResource ShellBackgroundBrush}" />
+        </Style>
+    </Window.Styles>
 
-  <Grid>
-    <Grid.RowDefinitions>
-      <RowDefinition Height="Auto" />
-      <RowDefinition Height="*" />
-    </Grid.RowDefinitions>
-
-    <Border
-      Classes="TitleBar"
-      Grid.Row="0"
-      Height="40"
-      IsHitTestVisible="False"
-      IsVisible="False"
-      x:Name="ApplicationTitleBar">
-      <Grid>
-        <StackPanel
-          HorizontalAlignment="Left"
-          IsHitTestVisible="False"
-          Margin="10,0,0,0"
-          Orientation="Horizontal"
-          x:Name="TitleBarContent">
-          <Image
-            MaxHeight="24"
-            MaxWidth="24"
-            MinHeight="24"
-            MinWidth="24"
-            Source="/Assets/VRCFT-logo-24.png"
-            VerticalAlignment="Center" />
-          <TextBlock
-            FontSize="12"
-            x:Name="AppNameAndVersion"
-            HorizontalAlignment="Left"
+    <Grid RowDefinitions="Auto,*">
+        <Border
+            Classes="TitleBar"
+            Grid.Row="0"
+            Height="38"
             IsHitTestVisible="False"
-            Margin="10,0,0,0"
-            VerticalAlignment="Center" />
-        </StackPanel>
-      </Grid>
-    </Border>
+            IsVisible="False"
+            x:Name="ApplicationTitleBar">
+            <Grid>
+                <StackPanel
+                    HorizontalAlignment="Left"
+                    IsHitTestVisible="False"
+                    Margin="14,0,0,0"
+                    Orientation="Horizontal"
+                    Spacing="10"
+                    VerticalAlignment="Center"
+                    x:Name="TitleBarContent">
+                    <Image
+                        Height="20"
+                        Source="/Assets/VRCFT-logo-24.png"
+                        VerticalAlignment="Center"
+                        Width="20" />
+                    <TextBlock
+                        FontSize="12.5"
+                        FontWeight="SemiBold"
+                        Foreground="{DynamicResource TextPrimaryBrush}"
+                        IsHitTestVisible="False"
+                        VerticalAlignment="Center"
+                        x:Name="AppNameAndVersion" />
+                </StackPanel>
+            </Grid>
+        </Border>
 
-    <!--  Main Content  -->
-    <views:MainView Grid.Row="1" />
-  </Grid>
+        <!-- Main Content -->
+        <views:MainView Grid.Row="1" />
+    </Grid>
 </Window>

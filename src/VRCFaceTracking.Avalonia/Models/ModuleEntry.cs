@@ -9,12 +9,15 @@ namespace VRCFaceTracking.Avalonia.Models;
 
 /// <summary>
 /// A tracking module as the front end sees it: upstream metadata plus install state, whether the user
-/// enabled it, and its position in the user-defined load order. Upstream VRCFaceTracking models none of these.
+/// enabled it, per-channel tracking preferences (eye/face/head), and its position in the load order.
 /// </summary>
 public class ModuleEntry : InstallableTrackingModule, INotifyPropertyChanged
 {
     private InstallState _installationState;
     private bool _instantiatable = true;
+    private bool _enableEye = true;
+    private bool _enableExpression = true;
+    private bool _enableHead = true;
     private int _order;
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -42,6 +45,27 @@ public class ModuleEntry : InstallableTrackingModule, INotifyPropertyChanged
         set => SetField(ref _instantiatable, value);
     }
 
+    /// <summary>Whether this module is allowed to claim and send eye tracking data.</summary>
+    public bool EnableEye
+    {
+        get => _enableEye;
+        set => SetField(ref _enableEye, value);
+    }
+
+    /// <summary>Whether this module is allowed to claim and send facial expression tracking data.</summary>
+    public bool EnableExpression
+    {
+        get => _enableExpression;
+        set => SetField(ref _enableExpression, value);
+    }
+
+    /// <summary>Whether this module is allowed to send head pose tracking data.</summary>
+    public bool EnableHead
+    {
+        get => _enableHead;
+        set => SetField(ref _enableHead, value);
+    }
+
     /// <summary>Position in the load order; lower values are initialized first.</summary>
     public int Order
     {
@@ -49,11 +73,14 @@ public class ModuleEntry : InstallableTrackingModule, INotifyPropertyChanged
         set => SetField(ref _order, value);
     }
 
-    // Order and Instantiatable live in ModuleLoadOrder.json. They're still read from module.json, where older
-    // builds stored them, but never written back: upstream's ModuleInstaller owns module.json and rewrites it on update.
+    // Order, Instantiatable, and per-channel flags live in ModuleLoadOrder.json. Never write them back to module.json,
+    // which is owned by upstream's ModuleInstaller and rewritten on module updates.
 #pragma warning disable CA1822 // Newtonsoft only discovers instance ShouldSerialize* methods
     public bool ShouldSerializeOrder() => false;
     public bool ShouldSerializeInstantiatable() => false;
+    public bool ShouldSerializeEnableEye() => false;
+    public bool ShouldSerializeEnableExpression() => false;
+    public bool ShouldSerializeEnableHead() => false;
 
     // Older builds wrote "Local"; upstream renamed it to IsLocal.
     [JsonProperty("Local")]

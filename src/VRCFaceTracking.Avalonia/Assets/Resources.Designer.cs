@@ -885,5 +885,47 @@ namespace VRCFaceTracking.Avalonia.Assets {
                 return ResourceManager.GetString("YourRating.Text", resourceCulture);
             }
         }
+
+        public static string Shell_Settings_Content => ResourceManager.GetString("Shell_Settings.Content", resourceCulture);
+        public static string Channel_Eye => ResourceManager.GetString("Channel_Eye", resourceCulture);
+        public static string Channel_Face => ResourceManager.GetString("Channel_Face", resourceCulture);
+        public static string Channel_Head => ResourceManager.GetString("Channel_Head", resourceCulture);
+        public static string Channel_Active => ResourceManager.GetString("Channel_Active", resourceCulture);
+        public static string Channel_Paused => ResourceManager.GetString("Channel_Paused", resourceCulture);
+        public static string Home_ActiveModules_Header => ResourceManager.GetString("Home_ActiveModules_Header", resourceCulture);
+        public static string Home_ModuleRouting_Header => ResourceManager.GetString("Home_ModuleRouting_Header", resourceCulture);
+        public static string Home_ModuleRouting_Description => ResourceManager.GetString("Home_ModuleRouting_Description", resourceCulture);
+        public static string Home_ApplyAndReload => ResourceManager.GetString("Home_ApplyAndReload", resourceCulture);
+        public static string Home_ReloadModules => ResourceManager.GetString("Home_ReloadModules", resourceCulture);
+        public static string Home_ManageModules => ResourceManager.GetString("Home_ManageModules", resourceCulture);
+        public static string Home_PendingChanges => ResourceManager.GetString("Home_PendingChanges", resourceCulture);
+        public static string Home_TrackingChannels_Header => ResourceManager.GetString("Home_TrackingChannels_Header", resourceCulture);
+        public static string Home_Status_On => ResourceManager.GetString("Home_Status_On", resourceCulture);
+        public static string Home_Status_Off => ResourceManager.GetString("Home_Status_Off", resourceCulture);
+        public static string Module_EnableModule => ResourceManager.GetString("Module_EnableModule", resourceCulture);
+        public static string Module_EnableEye => ResourceManager.GetString("Module_EnableEye", resourceCulture);
+        public static string Module_EnableEye_Desc => ResourceManager.GetString("Module_EnableEye_Desc", resourceCulture);
+        public static string Module_EnableFace => ResourceManager.GetString("Module_EnableFace", resourceCulture);
+        public static string Module_EnableFace_Desc => ResourceManager.GetString("Module_EnableFace_Desc", resourceCulture);
+        public static string Module_EnableHead => ResourceManager.GetString("Module_EnableHead", resourceCulture);
+        public static string Module_EnableHead_Desc => ResourceManager.GetString("Module_EnableHead_Desc", resourceCulture);
+        public static string Module_LoadOrder => ResourceManager.GetString("Module_LoadOrder", resourceCulture);
+        public static string Module_ChannelSettings_Header => ResourceManager.GetString("Module_ChannelSettings_Header", resourceCulture);
+        public static string Module_Tab_Registry => ResourceManager.GetString("Module_Tab_Registry", resourceCulture);
+        public static string Module_Tab_Installed => ResourceManager.GetString("Module_Tab_Installed", resourceCulture);
+        public static string Module_SearchPlaceholder => ResourceManager.GetString("Module_SearchPlaceholder", resourceCulture);
+        public static string Module_ChangedNotice => ResourceManager.GetString("Module_ChangedNotice", resourceCulture);
+        public static string Module_Options_Header => ResourceManager.GetString("Module_Options_Header", resourceCulture);
+        public static string Module_Info_Header => ResourceManager.GetString("Module_Info_Header", resourceCulture);
+        public static string Module_InstallLocal_Button => ResourceManager.GetString("Module_InstallLocal_Button", resourceCulture);
+        public static string Module_OpenFolder_Button => ResourceManager.GetString("Module_OpenFolder_Button", resourceCulture);
+        public static string Settings_Language_Header => ResourceManager.GetString("Settings_Language_Header", resourceCulture);
+        public static string Settings_Language_Description => ResourceManager.GetString("Settings_Language_Description", resourceCulture);
+        public static string Settings_OscReceivePort => ResourceManager.GetString("Settings_OscReceivePort", resourceCulture);
+        public static string Settings_OscIpAddress => ResourceManager.GetString("Settings_OscIpAddress", resourceCulture);
+        public static string Settings_OscSendPort => ResourceManager.GetString("Settings_OscSendPort", resourceCulture);
+        public static string Output_Copy => ResourceManager.GetString("Output_Copy", resourceCulture);
+        public static string Output_Save => ResourceManager.GetString("Output_Save", resourceCulture);
+        public static string Output_OpenFolder => ResourceManager.GetString("Output_OpenFolder", resourceCulture);
     }
 }

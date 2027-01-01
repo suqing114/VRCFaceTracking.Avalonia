@@ -3,11 +3,13 @@
         xmlns:controls="clr-namespace:VRCFaceTracking.Avalonia.Controls">
 
   <Style Selector="controls|ContentExample">
-    <Setter Property="Padding" Value="15" />
+    <Setter Property="Padding" Value="18" />
     <Setter Property="Template">
       <ControlTemplate>
-        <Border Background="{DynamicResource SystemChromeMediumLowColor}"
-                CornerRadius="3"
+        <Border Background="{DynamicResource CardBackgroundBrush}"
+                BorderBrush="{DynamicResource CardBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="12"
                 Padding="{TemplateBinding Padding}">
           <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding Template}" />
         </Border>

@@ -30,6 +30,16 @@ public partial class ModuleRegistryView : UserControl
         ModuleInstaller = Ioc.Default.GetService<ModuleInstaller>()!;
         LibManager = Ioc.Default.GetService<ILibManager>()!;
         DetachedFromVisualTree += OnDetachedFromVisualTree;
+        Loaded += (_, _) =>
+        {
+            var activeList = TabControl.SelectedIndex == 1 ? LocalModuleList : ModuleList;
+            if (activeList.ItemCount > 0)
+            {
+                if (activeList.SelectedIndex < 0)
+                    activeList.SelectedIndex = 0;
+                OnModuleSelected(activeList, null);
+            }
+        };
 
         this.Get<Button>("BrowseLocal")!.Click += async delegate
         {
@@ -68,7 +78,6 @@ public partial class ModuleRegistryView : UserControl
     private ModuleDataService ModuleDataService { get; }
     private ILibManager LibManager { get; }
 
-
     private static FilePickerFileType ZIP { get; } = new("Zip Files")
     {
         Patterns = ["*.zip"]
@@ -80,72 +89,76 @@ public partial class ModuleRegistryView : UserControl
 
     private void ReinitButton_Click(object? sender, RoutedEventArgs e)
     {
-        var viewModel = DataContext as ModuleRegistryViewModel;
-        var init = viewModel.RequestReinit;
-        viewModel.ModuleTryReinitialize();
+        if (DataContext is ModuleRegistryViewModel viewModel)
+        {
+            viewModel.ModuleTryReinitialize();
+        }
     }
 
     private void DecrementOrder(object sender, RoutedEventArgs e)
     {
-        var button = sender as Button;
-        var module = button.DataContext as ModuleEntry;
-
-        if (module != null) module.Order--;
+        if (sender is Button { DataContext: ModuleEntry module } && module.Order > 0)
+        {
+            module.Order--;
+        }
     }
 
     private void IncrementOrder(object sender, RoutedEventArgs e)
     {
-        var button = sender as Button;
-        var module = button.DataContext as ModuleEntry;
-
-        if (module != null) module.Order++;
+        if (sender is Button { DataContext: ModuleEntry module })
+        {
+            module.Order++;
+        }
     }
 
-    private void OnDetachedFromVisualTree(object sender, VisualTreeAttachmentEventArgs e)
+    private void OnDetachedFromVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
     {
-        var viewModel = DataContext as ModuleRegistryViewModel;
-        viewModel.DetachedFromVisualTree();
+        if (DataContext is ModuleRegistryViewModel viewModel)
+        {
+            viewModel.DetachedFromVisualTree();
+        }
     }
 
     private async void InstallButton_Click(object? sender, RoutedEventArgs e)
     {
-        if (ModuleList.ItemCount == 0) return;
-        var index = ModuleList.SelectedIndex;
-        if (index == -1) index = 0;
-        if (ModuleList.Items[index] is not ModuleEntry module) return;
+        var activeListBox = TabControl.SelectedIndex == 1 ? LocalModuleList : ModuleList;
+        var module = (DataContext as ModuleRegistryViewModel)?.Module
+                     ?? activeListBox.SelectedItem as ModuleEntry;
+        if (module == null) return;
 
         InstallButton.Content = module.IsInstalled ? "Uninstalling..." : "Installing...";
         InstallButton.IsEnabled = false;
         if (RemoteModuleInstalled != null) await RemoteModuleInstalled(module);
-        OnModuleSelected(ModuleList, null);
+        OnModuleSelected(activeListBox, null);
     }
 
     private void ModuleSelectionTabChanged(object? sender, SelectionChangedEventArgs e)
     {
         if (sender is not TabControl tabControl) return;
 
-        var currentlySelectedItem = tabControl.SelectedContent;
+        if (DataContext is ModuleRegistryViewModel vm)
+        {
+            vm.IsLocalTabSelected = tabControl.SelectedIndex == 1;
+        }
 
+        var currentlySelectedItem = tabControl.SelectedContent;
         if (currentlySelectedItem is not Visual visual) return;
 
         var listBox = FindChild<ListBox>(visual);
-
         if (listBox == null) return;
 
-        if (listBox.SelectedIndex == -1)
+        if (listBox.SelectedIndex == -1 && listBox.ItemCount > 0)
             listBox.SelectedIndex = 0;
 
         OnModuleSelected(listBox, null);
     }
 
-    // Helper method to find a child control of a specific type
-    private T FindChild<T>(Visual parent) where T : Visual
+    private static T? FindChild<T>(Visual parent) where T : Visual
     {
+        if (parent is T direct) return direct;
         foreach (var child in parent.GetVisualChildren())
         {
             if (child is T result) return result;
-
-            // Recursively search in child elements
             var foundChild = FindChild<T>(child);
             if (foundChild != null) return foundChild;
         }
@@ -153,36 +166,41 @@ public partial class ModuleRegistryView : UserControl
         return null;
     }
 
-    private void OnModuleSelected(object? sender, SelectionChangedEventArgs e)
+    private void UpdateInstallButtonStyle(ModuleEntry module)
+    {
+        InstallButton.Classes.Remove("Primary");
+        InstallButton.Classes.Remove("Danger");
+
+        switch (module.InstallationState)
+        {
+            case InstallState.NotInstalled or InstallState.Outdated:
+                InstallButton.Content = module.InstallationState == InstallState.Outdated ? "Update" : "Install";
+                InstallButton.Classes.Add("Primary");
+                InstallButton.IsEnabled = true;
+                break;
+            case InstallState.Installed:
+                InstallButton.Content = "Uninstall";
+                InstallButton.Classes.Add("Danger");
+                InstallButton.IsEnabled = true;
+                break;
+        }
+    }
+
+    private void OnModuleSelected(object? sender, SelectionChangedEventArgs? e)
     {
         if (sender is not ListBox moduleListBox) return;
         if (moduleListBox.ItemCount == 0) return;
 
         var index = moduleListBox.SelectedIndex;
         if (index == -1) index = 0;
+        if (index >= moduleListBox.ItemCount) return;
         if (moduleListBox.Items[index] is not ModuleEntry module) return;
 
-        switch (module.InstallationState)
-        {
-            case InstallState.NotInstalled or InstallState.Outdated:
-                {
-                    InstallButton.Content = "Install";
-                    InstallButton.IsEnabled = true;
-                    break;
-                }
-            case InstallState.Installed:
-                {
-                    InstallButton.Content = "Uninstall";
-                    InstallButton.IsEnabled = true;
-                    break;
-                }
-        }
-
-        if (sender is ListBox listBox && listBox.SelectedItem is ModuleEntry selectedModule)
-            ModuleSelected?.Invoke(selectedModule);
+        UpdateInstallButtonStyle(module);
+        ModuleSelected?.Invoke(module);
     }
 
-    public ModuleEntry[] GetRemoteModules()
+    public ModuleEntry[]? GetRemoteModules()
     {
         IEnumerable<ModuleEntry> remoteModules = [];
         using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(2));
@@ -198,65 +216,61 @@ public partial class ModuleRegistryView : UserControl
         {
             return null;
         }
+        catch (OperationCanceledException)
+        {
+            return null;
+        }
 
-        // Now comes the tricky bit, we get all locally installed modules and add them to the list.
-        // If any of the IDs match a remote module and the other data contained within does not match,
-        // then we need to set the local module install state to outdated. If everything matches then we need to set the install state to installed.
         var installedModules = ModuleDataService.GetInstalledModuleEntries();
 
-        var localModules = new List<ModuleEntry>(); // dw about it
         foreach (var installedModule in installedModules)
         {
             installedModule.InstallationState = InstallState.Installed;
             var remoteModule = remoteModules.FirstOrDefault(x => x.ModuleId == installedModule.ModuleId);
-            if (remoteModule ==
-                null) // If this module is completely missing from the remote list, then we need to add it to the list.
-                // This module is installed but not in the remote list, so we need to add it to the list.
-                localModules.Add(installedModule);
-            else
-                // This module is installed and in the remote list, so we need to update the remote module's install state.
+            if (remoteModule != null)
+            {
                 remoteModule.InstallationState = remoteModule.Version != installedModule.Version
                     ? InstallState.Outdated
                     : InstallState.Installed;
+            }
         }
 
-        var remoteCount = remoteModules.Count();
-
-        // Sort our data by name, then place dfg at the top of the list :3
         remoteModules = remoteModules.OrderByDescending(x => x.AuthorName == "dfgHiatus")
             .ThenBy(x => x.ModuleName);
 
         var modules = remoteModules.ToArray();
-        var first = modules.First();
-        ModuleList.SelectedIndex = 0;
-        ModuleSelected?.Invoke(first);
+        if (modules.Length > 0)
+        {
+            ModuleList.SelectedIndex = 0;
+            ModuleSelected?.Invoke(modules[0]);
+        }
 
         return modules;
     }
 
     private void OnDragEnter(object? sender, DragEventArgs e)
     {
-        var viewModel = DataContext as ModuleRegistryViewModel;
-        viewModel.SetDropOverlay(true);
+        if (DataContext is ModuleRegistryViewModel viewModel)
+            viewModel.SetDropOverlay(true);
     }
 
     private void OnDragLeave(object? sender, DragEventArgs e)
     {
-        var viewModel = DataContext as ModuleRegistryViewModel;
-        viewModel.SetDropOverlay(false);
+        if (DataContext is ModuleRegistryViewModel viewModel)
+            viewModel.SetDropOverlay(false);
     }
 
     private async void OnDrop(object? sender, DragEventArgs e)
     {
-        var viewModel = DataContext as ModuleRegistryViewModel;
-        viewModel.SetDropOverlay(false);
+        if (DataContext is ModuleRegistryViewModel viewModel)
+            viewModel.SetDropOverlay(false);
 
         var items = e.Data.GetFiles();
         if (items == null) return;
 
         foreach (var file in items)
         {
-            if (!file.Name.EndsWith(".zip"))
+            if (!file.Name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase))
                 continue;
 
             await InstallModule(file);

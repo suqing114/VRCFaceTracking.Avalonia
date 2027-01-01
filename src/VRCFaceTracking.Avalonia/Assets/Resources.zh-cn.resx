@@ -493,4 +493,127 @@
   <data name="Clear Calibration" xml:space="preserve">
     <value>清除校准</value>
   </data>
+  <data name="Shell_Settings.Content" xml:space="preserve">
+    <value>设置</value>
+  </data>
+  <data name="Channel_Eye" xml:space="preserve">
+    <value>眼追</value>
+  </data>
+  <data name="Channel_Face" xml:space="preserve">
+    <value>面捕</value>
+  </data>
+  <data name="Channel_Head" xml:space="preserve">
+    <value>头追</value>
+  </data>
+  <data name="Channel_Active" xml:space="preserve">
+    <value>运行中</value>
+  </data>
+  <data name="Channel_Paused" xml:space="preserve">
+    <value>已暂停</value>
+  </data>
+  <data name="Home_ActiveModules_Header" xml:space="preserve">
+    <value>运行中的模块</value>
+  </data>
+  <data name="Home_ModuleRouting_Header" xml:space="preserve">
+    <value>模块通道分配</value>
+  </data>
+  <data name="Home_ModuleRouting_Description" xml:space="preserve">
+    <value>按优先级独立开关每个模块的眼追、面捕与头追通道；未开启的通道会自动顺延给下一个模块。</value>
+  </data>
+  <data name="Home_ApplyAndReload" xml:space="preserve">
+    <value>应用并重载</value>
+  </data>
+  <data name="Home_ReloadModules" xml:space="preserve">
+    <value>重载模块</value>
+  </data>
+  <data name="Home_ManageModules" xml:space="preserve">
+    <value>管理模块</value>
+  </data>
+  <data name="Home_PendingChanges" xml:space="preserve">
+    <value>通道配置已修改，点击重载生效</value>
+  </data>
+  <data name="Home_TrackingChannels_Header" xml:space="preserve">
+    <value>追踪状态</value>
+  </data>
+  <data name="Home_Status_On" xml:space="preserve">
+    <value>已启用</value>
+  </data>
+  <data name="Home_Status_Off" xml:space="preserve">
+    <value>未启用</value>
+  </data>
+  <data name="Module_EnableModule" xml:space="preserve">
+    <value>启用模块</value>
+  </data>
+  <data name="Module_EnableEye" xml:space="preserve">
+    <value>眼部追踪（眼追）</value>
+  </data>
+  <data name="Module_EnableEye_Desc" xml:space="preserve">
+    <value>允许此模块接管视线、眨眼与眼周表情；关闭后眼追通道将顺延给后续模块。</value>
+  </data>
+  <data name="Module_EnableFace" xml:space="preserve">
+    <value>面部追踪（面捕）</value>
+  </data>
+  <data name="Module_EnableFace_Desc" xml:space="preserve">
+    <value>允许此模块接管嘴部、下颌、脸颊与舌头等表情；关闭后面捕通道将顺延给后续模块。</value>
+  </data>
+  <data name="Module_EnableHead" xml:space="preserve">
+    <value>头部姿态（头追）</value>
+  </data>
+  <data name="Module_EnableHead_Desc" xml:space="preserve">
+    <value>允许此模块输出头部旋转与位置数据。</value>
+  </data>
+  <data name="Module_LoadOrder" xml:space="preserve">
+    <value>加载优先级</value>
+  </data>
+  <data name="Module_ChannelSettings_Header" xml:space="preserve">
+    <value>追踪通道与优先级</value>
+  </data>
+  <data name="Module_Tab_Registry" xml:space="preserve">
+    <value>在线模块库</value>
+  </data>
+  <data name="Module_Tab_Installed" xml:space="preserve">
+    <value>已安装</value>
+  </data>
+  <data name="Module_SearchPlaceholder" xml:space="preserve">
+    <value>搜索模块名、作者或说明...</value>
+  </data>
+  <data name="Module_ChangedNotice" xml:space="preserve">
+    <value>模块配置已更改，重新加载后生效。</value>
+  </data>
+  <data name="Module_Options_Header" xml:space="preserve">
+    <value>模块操作</value>
+  </data>
+  <data name="Module_Info_Header" xml:space="preserve">
+    <value>模块详情</value>
+  </data>
+  <data name="Module_InstallLocal_Button" xml:space="preserve">
+    <value>导入 .zip</value>
+  </data>
+  <data name="Module_OpenFolder_Button" xml:space="preserve">
+    <value>打开目录</value>
+  </data>
+  <data name="Settings_Language_Header" xml:space="preserve">
+    <value>界面语言</value>
+  </data>
+  <data name="Settings_Language_Description" xml:space="preserve">
+    <value>选择界面显示语言（部分界面切换页面或重启后完全生效）</value>
+  </data>
+  <data name="Settings_OscReceivePort" xml:space="preserve">
+    <value>接收端口</value>
+  </data>
+  <data name="Settings_OscIpAddress" xml:space="preserve">
+    <value>目标 IP 地址</value>
+  </data>
+  <data name="Settings_OscSendPort" xml:space="preserve">
+    <value>发送端口</value>
+  </data>
+  <data name="Output_Copy" xml:space="preserve">
+    <value>复制</value>
+  </data>
+  <data name="Output_Save" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="Output_OpenFolder" xml:space="preserve">
+    <value>打开目录</value>
+  </data>
 </root>

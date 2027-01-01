@@ -556,4 +556,127 @@
     <data name="Clear Calibration" xml:space="preserve">
       <value>Clear Calibration</value>
     </data>
+    <data name="Shell_Settings.Content" xml:space="preserve">
+      <value>Settings</value>
+    </data>
+    <data name="Channel_Eye" xml:space="preserve">
+      <value>Eye</value>
+    </data>
+    <data name="Channel_Face" xml:space="preserve">
+      <value>Face</value>
+    </data>
+    <data name="Channel_Head" xml:space="preserve">
+      <value>Head</value>
+    </data>
+    <data name="Channel_Active" xml:space="preserve">
+      <value>Active</value>
+    </data>
+    <data name="Channel_Paused" xml:space="preserve">
+      <value>Paused</value>
+    </data>
+    <data name="Home_ActiveModules_Header" xml:space="preserve">
+      <value>Active Modules</value>
+    </data>
+    <data name="Home_ModuleRouting_Header" xml:space="preserve">
+      <value>Module Channel Routing</value>
+    </data>
+    <data name="Home_ModuleRouting_Description" xml:space="preserve">
+      <value>Toggle Eye, Face, and Head tracking per module. Higher-priority modules claim channels first.</value>
+    </data>
+    <data name="Home_ApplyAndReload" xml:space="preserve">
+      <value>Apply &amp; Reload</value>
+    </data>
+    <data name="Home_ReloadModules" xml:space="preserve">
+      <value>Reload Modules</value>
+    </data>
+    <data name="Home_ManageModules" xml:space="preserve">
+      <value>Manage Modules</value>
+    </data>
+    <data name="Home_PendingChanges" xml:space="preserve">
+      <value>Channel routing changed — reload to apply</value>
+    </data>
+    <data name="Home_TrackingChannels_Header" xml:space="preserve">
+      <value>Tracking Status</value>
+    </data>
+    <data name="Home_Status_On" xml:space="preserve">
+      <value>Active</value>
+    </data>
+    <data name="Home_Status_Off" xml:space="preserve">
+      <value>Inactive</value>
+    </data>
+    <data name="Module_EnableModule" xml:space="preserve">
+      <value>Enable Module</value>
+    </data>
+    <data name="Module_EnableEye" xml:space="preserve">
+      <value>Eye Tracking</value>
+    </data>
+    <data name="Module_EnableEye_Desc" xml:space="preserve">
+      <value>Allow this module to claim eye gaze, openness, and eye-area expressions.</value>
+    </data>
+    <data name="Module_EnableFace" xml:space="preserve">
+      <value>Face / Expression Tracking</value>
+    </data>
+    <data name="Module_EnableFace_Desc" xml:space="preserve">
+      <value>Allow this module to claim mouth, jaw, cheek, and tongue expressions.</value>
+    </data>
+    <data name="Module_EnableHead" xml:space="preserve">
+      <value>Head Pose Tracking</value>
+    </data>
+    <data name="Module_EnableHead_Desc" xml:space="preserve">
+      <value>Allow this module to forward head rotation and position data.</value>
+    </data>
+    <data name="Module_LoadOrder" xml:space="preserve">
+      <value>Load Priority</value>
+    </data>
+    <data name="Module_ChannelSettings_Header" xml:space="preserve">
+      <value>Tracking Channels &amp; Priority</value>
+    </data>
+    <data name="Module_Tab_Registry" xml:space="preserve">
+      <value>Registry</value>
+    </data>
+    <data name="Module_Tab_Installed" xml:space="preserve">
+      <value>Installed</value>
+    </data>
+    <data name="Module_SearchPlaceholder" xml:space="preserve">
+      <value>Search modules by name, author...</value>
+    </data>
+    <data name="Module_ChangedNotice" xml:space="preserve">
+      <value>Module settings changed. Reload to apply.</value>
+    </data>
+    <data name="Module_Options_Header" xml:space="preserve">
+      <value>Module Actions</value>
+    </data>
+    <data name="Module_Info_Header" xml:space="preserve">
+      <value>Module Details</value>
+    </data>
+    <data name="Module_InstallLocal_Button" xml:space="preserve">
+      <value>Install .zip</value>
+    </data>
+    <data name="Module_OpenFolder_Button" xml:space="preserve">
+      <value>Open Folder</value>
+    </data>
+    <data name="Settings_Language_Header" xml:space="preserve">
+      <value>Language</value>
+    </data>
+    <data name="Settings_Language_Description" xml:space="preserve">
+      <value>Set the app's display language. Some elements update after reopening.</value>
+    </data>
+    <data name="Settings_OscReceivePort" xml:space="preserve">
+      <value>Receive Port</value>
+    </data>
+    <data name="Settings_OscIpAddress" xml:space="preserve">
+      <value>Destination IP</value>
+    </data>
+    <data name="Settings_OscSendPort" xml:space="preserve">
+      <value>Send Port</value>
+    </data>
+    <data name="Output_Copy" xml:space="preserve">
+      <value>Copy</value>
+    </data>
+    <data name="Output_Save" xml:space="preserve">
+      <value>Save</value>
+    </data>
+    <data name="Output_OpenFolder" xml:space="preserve">
+      <value>Open Folder</value>
+    </data>
 </root>

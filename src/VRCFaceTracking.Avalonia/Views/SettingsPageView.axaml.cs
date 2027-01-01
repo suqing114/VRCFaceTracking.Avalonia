@@ -112,6 +112,9 @@ public partial class SettingsPageView : UserControl
         }
         if (stackPanel == null) return;
 
+        if (SettingsHeader != null)
+            SettingsHeader.Text = Assets.Resources.Shell_Settings_Content;
+
         foreach (var child in stackPanel.Children)
         {
             if (child is Controls.SettingsBlock settingsBlock)
@@ -123,8 +126,8 @@ public partial class SettingsPageView : UserControl
                 }
                 else if (settingsBlock.IconPath == "LanguageRegular")
                 {
-                    settingsBlock.Title = "Language";
-                    settingsBlock.Description = "Set the app's language. Requires a restart for some elements.";
+                    settingsBlock.Title = Assets.Resources.Settings_Language_Header;
+                    settingsBlock.Description = Assets.Resources.Settings_Language_Description;
                 }
                 else if (settingsBlock.IconPath == "WirelessRegular")
                 {

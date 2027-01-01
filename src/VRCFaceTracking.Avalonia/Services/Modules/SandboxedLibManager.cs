@@ -9,6 +9,7 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using VRCFaceTracking.Avalonia.Models;
 using VRCFaceTracking.Core.Contracts;
 using VRCFaceTracking.Core.Contracts.Services;
 using VRCFaceTracking.Core.Library;
@@ -99,8 +100,9 @@ public sealed class SandboxedLibManager : OrderedLibManagerBase
         return Task.CompletedTask;
     }
 
-    protected override async Task<ModuleInitResult?> TryInitializeModuleAsync(string modulePath, bool eyeAvailable, bool expressionAvailable)
+    protected override async Task<ModuleInitResult?> TryInitializeModuleAsync(ModuleEntry moduleEntry, bool eyeAvailable, bool expressionAvailable)
     {
+        var modulePath = moduleEntry.AssemblyLoadPath;
         SandboxModule? module;
         lock (_modulesLock)
         {
@@ -152,12 +154,17 @@ public sealed class SandboxedLibManager : OrderedLibManagerBase
             return null;
         }
 
-        var metadata = new ModuleMetadataInternal
+        var metadata = new ModuleRuntimeCard
         {
             Name = init.ModuleInformationName,
             StaticImages = init.IconDataStreams,
+            ModuleKey = moduleEntry.LoadOrderKey,
+            SupportsEye = eye,
+            SupportsExpression = expression,
+            SupportsHead = true,
             UsingEye = eye,
             UsingExpression = expression,
+            UsingHead = moduleEntry.EnableHead,
             Active = true,
         };
         module.Claim(metadata);
@@ -285,7 +292,10 @@ public sealed class SandboxedLibManager : OrderedLibManagerBase
         {
             reply.UpdateGlobalExpressionState();
         }
-        reply.UpdateHeadState();
+        if (metadata.UsingHead)
+        {
+            reply.UpdateHeadState();
+        }
 
         _sendCoordinator.NotifyReply(module.Port);
     }
@@ -367,14 +377,14 @@ public sealed class SandboxedLibManager : OrderedLibManagerBase
         public string ClassName { get; } = Path.GetFileNameWithoutExtension(modulePath);
         public Process Process { get; } = process;
         public int Port { get; set; } = -1;
-        public ModuleMetadataInternal? Metadata { get; private set; }
+        public ModuleRuntimeCard? Metadata { get; private set; }
 
         public TaskCompletionSource Connected { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public TaskCompletionSource<ReplySupportedPacket> Supported { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public TaskCompletionSource<ReplyInitPacket> Initialized { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public TaskCompletionSource TornDown { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
-        public void Claim(ModuleMetadataInternal metadata) => Metadata = metadata;
+        public void Claim(ModuleRuntimeCard metadata) => Metadata = metadata;
 
         // Ask the module for fresh data at 100Hz, as upstream does.
         public void StartUpdatePump(VrcftSandboxServer server)
