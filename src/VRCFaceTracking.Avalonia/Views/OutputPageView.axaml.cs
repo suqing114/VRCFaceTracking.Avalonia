@@ -1,7 +1,11 @@
+#nullable enable
+
 using System;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.IO;
 using System.Linq;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
@@ -16,6 +20,7 @@ public partial class OutputPageView : UserControl
     private static readonly string[] _fileOptions = ["*.txt"];
 
     private readonly ScrollViewer _scrollViewer;
+    private bool _scrollQueued;
 
     public OutputPageView()
     {
@@ -24,6 +29,7 @@ public partial class OutputPageView : UserControl
         _scrollViewer = this.FindControl<ScrollViewer>("LogScroller")!;
 
         Loaded += OnLoaded;
+        DetachedFromVisualTree += OnDetachedFromVisualTree;
     }
 
     public ObservableCollection<string> FilteredLog => OutputPageLogger.FilteredLogs;
@@ -43,7 +49,6 @@ public partial class OutputPageView : UserControl
         {
             var logString = AllLog.Aggregate("", (current, log) => current + log + "\n");
             await clipboard.SetTextAsync(logString);
-            // _copyButton.Content = "Copied to clipboard.";
         });
     }
 
@@ -51,7 +56,10 @@ public partial class OutputPageView : UserControl
     {
         Dispatcher.UIThread.InvokeAsync(async () =>
         {
-            var file = await TopLevel.GetTopLevel(this)?.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+            var topLevel = TopLevel.GetTopLevel(this);
+            if (topLevel is null) return;
+
+            var file = await topLevel.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
             {
                 Title = "Save VRCFaceTracking.Avalonia Log File",
                 SuggestedFileName = "log.txt",
@@ -63,7 +71,7 @@ public partial class OutputPageView : UserControl
                         Patterns = _fileOptions
                     }
                 ]
-            })!;
+            });
 
             if (file is not null)
             {
@@ -71,34 +79,34 @@ public partial class OutputPageView : UserControl
                 await using var streamWriter = new StreamWriter(stream);
                 var logString = AllLog.Aggregate("", (current, log) => current + log + "\n");
                 await streamWriter.WriteLineAsync(logString);
-                // _saveButton.Content = $"File {file.Name} was saved.";
             }
-            // _saveButton.Content = "Operation cancelled.";
         });
+    }
+
+    private void OnFilteredLogChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (_scrollQueued)
+            return;
+
+        _scrollQueued = true;
+        Dispatcher.UIThread.Post(() =>
+        {
+            _scrollQueued = false;
+            _scrollViewer.ScrollToEnd();
+        }, DispatcherPriority.Background);
     }
 
     private void OnLoaded(object? sender, RoutedEventArgs e)
     {
         _scrollViewer.ScrollToEnd();
-
-        // We need to subscribe to the observablecollection onchanged event to scroll to the bottom. Note that we need a small delay because windows.
-        // If we don't then we'll be scrolling a line too short.
-        FilteredLog.CollectionChanged += (_, _) =>
-        {
-            // Start a timer for 1ms to scroll to the bottom
-            var timer = new DispatcherTimer();
-            timer.Interval = TimeSpan.FromMilliseconds(1);
-            timer.Tick += (_, _) =>
-            {
-                timer.Stop();
-                _scrollViewer.ScrollToEnd();
-            };
-            timer.Start();
-        };
+        FilteredLog.CollectionChanged -= OnFilteredLogChanged;
+        FilteredLog.CollectionChanged += OnFilteredLogChanged;
     }
 
-    ~OutputPageView()
+    private void OnDetachedFromVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
     {
         Loaded -= OnLoaded;
+        DetachedFromVisualTree -= OnDetachedFromVisualTree;
+        FilteredLog.CollectionChanged -= OnFilteredLogChanged;
     }
 }

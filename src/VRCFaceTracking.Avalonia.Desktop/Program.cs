@@ -35,9 +35,17 @@ internal sealed class Program
     // Avalonia configuration, don't remove; also used by visual designer.
     private static AppBuilder BuildAvaloniaApp()
     {
-        return AppBuilder.Configure<App>()
+        var builder = AppBuilder.Configure<App>()
             .UsePlatformDetect()
-            .WithInterFont()
-            .LogToTrace();
+            // Avoid initializing ANGLE/D3D11 + GPU driver thread pools & VRAM caches for a static VR companion UI.
+            .With(new Win32PlatformOptions
+            {
+                RenderingMode = [Win32RenderingMode.Software],
+            })
+            .WithInterFont();
+#if DEBUG
+        builder = builder.LogToTrace();
+#endif
+        return builder;
     }
 }

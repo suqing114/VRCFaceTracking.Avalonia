@@ -25,6 +25,11 @@ public class LanguageSelectorService(ILocalSettingsService localSettingsService)
 
     public async Task SetLanguageAsync(string language)
     {
+        if (string.Equals(Language, language, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
         Language = language;
         await SetRequestedLanguageAsync();
         await SaveLanguageInSettingsAsync(Language);

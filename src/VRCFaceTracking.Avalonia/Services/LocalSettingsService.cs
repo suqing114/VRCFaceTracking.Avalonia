@@ -44,7 +44,14 @@ public class LocalSettingsService : ILocalSettingsService
     {
         if (!_isInitialized)
         {
-            _settings = await Task.Run(() => _fileService.Read<IDictionary<string, object>>(_applicationDataFolder, _localSettingsFile)) ?? new Dictionary<string, object>();
+            try
+            {
+                _settings = await Task.Run(() => _fileService.Read<IDictionary<string, object>>(_applicationDataFolder, _localSettingsFile)) ?? new Dictionary<string, object>();
+            }
+            catch
+            {
+                _settings = new Dictionary<string, object>();
+            }
 
             _isInitialized = true;
         }
@@ -71,9 +78,14 @@ public class LocalSettingsService : ILocalSettingsService
         await _fileService.Save(_applicationDataFolder, _localSettingsFile, _settings);
     }
 
-    public async Task Load(object instance)
+    public async Task Load<T>(T target, string prefix = "")
     {
-        var type = instance.GetType();
+        if (target == null)
+        {
+            return;
+        }
+
+        var type = target.GetType();
         var properties = type.GetProperties();
 
         foreach (var property in properties)
@@ -86,7 +98,7 @@ public class LocalSettingsService : ILocalSettingsService
             }
 
             var savedSettingAttribute = (SavedSettingAttribute)attributes[0];
-            var settingName = savedSettingAttribute.GetName();
+            var settingName = prefix + savedSettingAttribute.GetName();
             var defaultValue = savedSettingAttribute.Default();
 
             var setting = await ReadSettingAsync(settingName, defaultValue, savedSettingAttribute.ForceLocal());
@@ -100,13 +112,18 @@ public class LocalSettingsService : ILocalSettingsService
                 convertedSetting = defaultValue;
             }
 
-            property.SetValue(instance, convertedSetting);
+            property.SetValue(target, convertedSetting);
         }
     }
 
-    public async Task Save(object instance)
+    public async Task Save<T>(T target, string prefix = "")
     {
-        var type = instance.GetType();
+        if (target == null)
+        {
+            return;
+        }
+
+        var type = target.GetType();
         var properties = type.GetProperties();
 
         foreach (var property in properties)
@@ -119,9 +136,9 @@ public class LocalSettingsService : ILocalSettingsService
             }
 
             var savedSettingAttribute = (SavedSettingAttribute)attributes[0];
-            var settingName = savedSettingAttribute.GetName();
+            var settingName = prefix + savedSettingAttribute.GetName();
 
-            await SaveSettingAsync(settingName, property.GetValue(instance), savedSettingAttribute.ForceLocal());
+            await SaveSettingAsync(settingName, property.GetValue(target), savedSettingAttribute.ForceLocal());
         }
     }
 }

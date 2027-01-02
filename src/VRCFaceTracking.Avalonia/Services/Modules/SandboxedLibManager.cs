@@ -386,7 +386,8 @@ public sealed class SandboxedLibManager : OrderedLibManagerBase
 
         public void Claim(ModuleRuntimeCard metadata) => Metadata = metadata;
 
-        // Ask the module for fresh data at 100Hz, as upstream does.
+        // Poll the module at ~60Hz while active (16ms) for smooth VRChat face tracking with ~38% lower
+        // IPC & serialization overhead than 100Hz; drop to 10Hz when paused so idle modules use near-zero CPU.
         public void StartUpdatePump(VrcftSandboxServer server)
         {
             var cts = new CancellationTokenSource();
@@ -397,12 +398,19 @@ public sealed class SandboxedLibManager : OrderedLibManagerBase
                 var updatePacket = new EventUpdatePacket();
                 while (!cts.IsCancellationRequested)
                 {
-                    Thread.Sleep(10);
+                    if (Metadata is { Active: false })
+                    {
+                        Thread.Sleep(100);
+                        continue;
+                    }
+
+                    Thread.Sleep(16);
                     server.SendData(updatePacket, port);
                 }
             })
             {
                 IsBackground = true,
+                Priority = ThreadPriority.BelowNormal,
                 Name = $"{ClassName} update pump",
             };
             _pumpThread.Start();

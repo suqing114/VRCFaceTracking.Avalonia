@@ -1,0 +1,9 @@
+{
+  "configProperties": {
+    "System.GC.Server": false,
+    "System.GC.RetainVM": false,
+    "System.GC.ConserveMemory": 7,
+    "System.GC.DynamicAdaptationMode": 1,
+    "System.Threading.ThreadPool.MinThreads": 2
+  }
+}

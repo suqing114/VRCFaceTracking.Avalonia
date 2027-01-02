@@ -48,10 +48,12 @@ public partial class HomePageViewModel : ViewModelBase
     [ObservableProperty] private int _legacyParametersCount;
     [ObservableProperty] private bool _isLegacyAvatar;
     [ObservableProperty] private bool _isTestAvatar;
+    [ObservableProperty] private bool _isNativeFaceTracking;
     [ObservableProperty] private string _avatarDisplayName = "—";
     [ObservableProperty] private string _avatarDisplayId = "—";
 
     private readonly DispatcherTimer _msgCounterTimer;
+    private System.Collections.Generic.List<VRCFaceTracking.Core.Params.Parameter>? _cachedAvatarParams;
 
     public IRelayCommand NavigateToModulesCommand { get; }
     public IRelayCommand DismissWarningCommand { get; }
@@ -123,13 +125,29 @@ public partial class HomePageViewModel : ViewModelBase
 
     private void UpdateAvatarAndTrackingSummary()
     {
-        CurrentParametersCount = ParameterOutputService.AvatarParameters?.Count ?? 0;
-        LegacyParametersCount = ParameterOutputService.AvatarParameters?.Count(p => p.Deprecated) ?? 0;
-        IsLegacyAvatar = LegacyParametersCount > 0;
-        IsTestAvatar = ParameterOutputService.AvatarInfo?.Id?.StartsWith("local:") ?? false;
+        var avatarParams = ParameterOutputService.AvatarParameters;
+        if (!ReferenceEquals(avatarParams, _cachedAvatarParams))
+        {
+            _cachedAvatarParams = avatarParams;
+            CurrentParametersCount = avatarParams?.Count ?? 0;
+            var legacy = 0;
+            if (avatarParams != null)
+            {
+                for (var i = 0; i < avatarParams.Count; i++)
+                {
+                    if (avatarParams[i].Deprecated) legacy++;
+                }
+            }
+            LegacyParametersCount = legacy;
+            IsLegacyAvatar = legacy > 0;
+        }
 
-        var avatarName = ParameterOutputService.AvatarInfo?.Name;
-        var avatarId = ParameterOutputService.AvatarInfo?.Id;
+        var avatarInfo = ParameterOutputService.AvatarInfo;
+        IsTestAvatar = avatarInfo?.Id?.StartsWith("local:") ?? false;
+        IsNativeFaceTracking = avatarInfo?.FullFaceTracking ?? false;
+
+        var avatarName = avatarInfo?.Name;
+        var avatarId = avatarInfo?.Id;
         AvatarDisplayName = string.IsNullOrWhiteSpace(avatarName) ? "—" : avatarName;
         AvatarDisplayId = string.IsNullOrWhiteSpace(avatarId) ? "—" : avatarId;
 
@@ -138,15 +156,25 @@ public partial class HomePageViewModel : ViewModelBase
 
     private void UpdateTrackingSummary()
     {
-        var realModules = LibManager.LoadedModulesMetadata
-            .Where(m => m is not ModuleRuntimeCard { IsPlaceholder: true })
-            .ToList();
+        var activeCount = 0;
+        var anyEye = UnifiedLibManager.EyeStatus == ModuleState.Active;
+        var anyExpr = UnifiedLibManager.ExpressionStatus == ModuleState.Active;
 
-        ActiveModuleCount = realModules.Count(m => m.Active);
-        IsEyeTrackingActive = UnifiedLibManager.EyeStatus == ModuleState.Active
-                              || realModules.Any(m => m.Active && m.UsingEye);
-        IsExpressionTrackingActive = UnifiedLibManager.ExpressionStatus == ModuleState.Active
-                                     || realModules.Any(m => m.Active && m.UsingExpression);
+        var modules = LibManager.LoadedModulesMetadata;
+        for (var i = 0; i < modules.Count; i++)
+        {
+            var m = modules[i];
+            if (m is ModuleRuntimeCard { IsPlaceholder: true } || !m.Active)
+                continue;
+
+            activeCount++;
+            if (m.UsingEye) anyEye = true;
+            if (m.UsingExpression) anyExpr = true;
+        }
+
+        ActiveModuleCount = activeCount;
+        IsEyeTrackingActive = anyEye;
+        IsExpressionTrackingActive = anyExpr;
     }
 
     private void MessageReceived(OscMessage msg) => _messagesRecvd++;

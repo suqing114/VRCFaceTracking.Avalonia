@@ -470,9 +470,11 @@
 
     <TrayIcon.Icons>
         <TrayIcons>
-            <TrayIcon Icon="/Assets/WindowIcon.ico" ToolTipText="Right click to see VRCFaceTracking options">
+            <TrayIcon Clicked="OnTrayToggleWindowClicked" Icon="/Assets/WindowIcon.ico" ToolTipText="VRCFaceTracking (click to show/hide, right click for menu)">
                 <TrayIcon.Menu>
                     <NativeMenu>
+                        <NativeMenuItem Click="OnTrayToggleWindowClicked" Header="Show / Hide" />
+                        <NativeMenuItemSeparator />
                         <NativeMenuItem Click="OnTrayShutdownClicked" Header="Exit" />
                     </NativeMenu>
                 </TrayIcon.Menu>

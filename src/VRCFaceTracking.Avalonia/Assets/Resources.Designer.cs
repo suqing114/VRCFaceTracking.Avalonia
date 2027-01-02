@@ -927,5 +927,6 @@ namespace VRCFaceTracking.Avalonia.Assets {
         public static string Output_Copy => ResourceManager.GetString("Output_Copy", resourceCulture);
         public static string Output_Save => ResourceManager.GetString("Output_Save", resourceCulture);
         public static string Output_OpenFolder => ResourceManager.GetString("Output_OpenFolder", resourceCulture);
+        public static string NativeFaceTracking_Text => ResourceManager.GetString("NativeFaceTracking_Text", resourceCulture);
     }
 }

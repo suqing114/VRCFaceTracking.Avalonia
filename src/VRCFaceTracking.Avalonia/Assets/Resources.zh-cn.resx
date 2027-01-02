@@ -616,4 +616,13 @@
   <data name="Output_OpenFolder" xml:space="preserve">
     <value>打开目录</value>
   </data>
+  <data name="NativeFaceTracking_Text" xml:space="preserve">
+    <value>VRChat 原生面捕</value>
+  </data>
+  <data name="DisableOnAfkSettings.Header" xml:space="preserve">
+    <value>AFK 时暂停面捕</value>
+  </data>
+  <data name="DisableOnAfkSettings.Description" xml:space="preserve">
+    <value>启用后，检测到 VRChat 进入 AFK 状态时将停止发送面捕数据。</value>
+  </data>
 </root>

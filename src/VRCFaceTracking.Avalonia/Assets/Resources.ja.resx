@@ -452,4 +452,13 @@
   <data name="Output_OpenFolder" xml:space="preserve">
     <value>フォルダを開く</value>
   </data>
+  <data name="NativeFaceTracking_Text" xml:space="preserve">
+    <value>ネイティブ VRC フェイストラッキング</value>
+  </data>
+  <data name="DisableOnAfkSettings.Header" xml:space="preserve">
+    <value>AFK 時にフェイストラッキングを停止</value>
+  </data>
+  <data name="DisableOnAfkSettings.Description" xml:space="preserve">
+    <value>有効にすると、VRChat で AFK が検出された際にフェイストラッキングの送信を停止します。</value>
+  </data>
 </root>

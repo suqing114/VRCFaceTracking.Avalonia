@@ -43,15 +43,11 @@ public partial class MainViewModel : ViewModelBase
     {
         Dispatcher.UIThread.Post(() =>
         {
-            var currentType = SelectedListItem?.ModelType ?? typeof(HomePageViewModel);
-            var updated = BuildTemplates();
-            Items.Clear();
-            foreach (var item in updated)
+            var labels = BuildTemplates();
+            for (var i = 0; i < Items.Count && i < labels.Count; i++)
             {
-                Items.Add(item);
+                Items[i].Label = labels[i].Label;
             }
-
-            SelectedListItem = Items.FirstOrDefault(i => i.ModelType == currentType) ?? Items.FirstOrDefault();
         });
     }
 

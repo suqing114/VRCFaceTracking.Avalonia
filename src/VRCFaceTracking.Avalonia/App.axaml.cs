@@ -55,20 +55,25 @@ public partial class App : Application
         var locator = new ViewLocator();
         DataTemplates.Add(locator);
 
-        if (!File.Exists(LocalSettingsService.DefaultLocalSettingsFile))
+        var settingsPath = LocalSettingsService.DefaultLocalSettingsFile;
+        if (!File.Exists(settingsPath) || new FileInfo(settingsPath).Length == 0)
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(LocalSettingsService.DefaultLocalSettingsFile)!);
-            File.WriteAllText(LocalSettingsService.DefaultLocalSettingsFile, "{}");
+            Directory.CreateDirectory(Path.GetDirectoryName(settingsPath)!);
+            File.WriteAllText(settingsPath, "{}");
         }
 
-        var hostBuilder = Host.CreateDefaultBuilder().
+        var hostBuilder = new HostBuilder().
             ConfigureServices((context, services) =>
             {
                 services.AddLogging(logging =>
                 {
                     logging.ClearProviders();
+#if DEBUG
                     logging.AddDebug();
                     logging.AddConsole();
+#else
+                    logging.SetMinimumLevel(LogLevel.Information);
+#endif
                     logging.AddProvider(new OutputLogProvider(Dispatcher.UIThread));
                     logging.AddProvider(new LogFileProvider());
                 });
@@ -118,10 +123,21 @@ public partial class App : Application
                 services.AddTransient<HomePageView>();
                 services.AddTransient<MutatorPageView>();
 
-                // Configuration
-                IConfiguration config = new ConfigurationBuilder()
-                    .AddJsonFile(LocalSettingsService.DefaultLocalSettingsFile)
-                    .Build();
+                // Configuration (guard against empty/corrupted LocalSettings.json)
+                IConfiguration config;
+                try
+                {
+                    config = new ConfigurationBuilder()
+                        .AddJsonFile(LocalSettingsService.DefaultLocalSettingsFile, optional: true)
+                        .Build();
+                }
+                catch
+                {
+                    File.WriteAllText(LocalSettingsService.DefaultLocalSettingsFile, "{}");
+                    config = new ConfigurationBuilder()
+                        .AddJsonFile(LocalSettingsService.DefaultLocalSettingsFile, optional: true)
+                        .Build();
+                }
                 services.Configure<LocalSettingsOptions>(config);
             });
 
@@ -141,7 +157,13 @@ public partial class App : Application
         Task.Run(async () => await _host.StartAsync());
 
         var activation = Ioc.Default.GetRequiredService<IActivationService>();
-        Task.Run(async () => await activation.ActivateAsync(null));
+        Task.Run(async () =>
+        {
+            await activation.ActivateAsync(null);
+            // Reclaim temporary startup allocations (HTTP registry check, JSON parsing, initial XAML JIT).
+            await Task.Delay(TimeSpan.FromSeconds(5));
+            GC.Collect(2, GCCollectionMode.Optimized, blocking: false, compacting: true);
+        });
 
         var vm = Ioc.Default.GetRequiredService<MainViewModel>();
         switch (ApplicationLifetime)
@@ -164,6 +186,27 @@ public partial class App : Application
 
         var vrcft = Ioc.Default.GetRequiredService<IMainService>();
         Task.Run(vrcft.Teardown);
+    }
+
+    private void OnTrayToggleWindowClicked(object? sender, EventArgs e)
+    {
+        if (ApplicationLifetime is not IClassicDesktopStyleApplicationLifetime { MainWindow: MainWindow window })
+            return;
+
+        if (window.IsVisible && window.WindowState != global::Avalonia.Controls.WindowState.Minimized)
+        {
+            window.Hide();
+            window.TrimBackgroundMemory();
+        }
+        else
+        {
+            window.Show();
+            if (window.WindowState == global::Avalonia.Controls.WindowState.Minimized)
+            {
+                window.WindowState = global::Avalonia.Controls.WindowState.Normal;
+            }
+            window.Activate();
+        }
     }
 
     private void OnTrayShutdownClicked(object? sender, EventArgs e)

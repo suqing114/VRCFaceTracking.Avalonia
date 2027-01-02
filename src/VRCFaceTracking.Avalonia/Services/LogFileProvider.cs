@@ -20,9 +20,8 @@ public class LogFileProvider : ILoggerProvider
 
             var logPath = Path.Combine(Utils.UserAccessibleDataDirectory, "latest.log");
 
-            var file = new FileStream(logPath, FileMode.Create, FileAccess.Write, FileShare.ReadWrite, 4096,
-                FileOptions.WriteThrough);
-            _writer = new StreamWriter(file);
+            var file = new FileStream(logPath, FileMode.Create, FileAccess.Write, FileShare.ReadWrite, 4096);
+            _writer = new StreamWriter(file) { AutoFlush = true };
         }
         catch
         {

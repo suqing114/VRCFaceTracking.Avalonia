@@ -1,7 +1,10 @@
+#nullable enable
+
 using System;
 using System.Collections.Generic;
-using System.IO;
+using System.ComponentModel;
 using System.Runtime.InteropServices;
+using System.Threading;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Media.Imaging;
@@ -11,6 +14,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.DependencyInjection;
 using VRCFaceTracking.Core.Contracts;
 using VRCFaceTracking.Core.Contracts.Services;
+using VRCFaceTracking.Core.Params.Data;
 using VRCFaceTracking.Core.Services;
 using VRCFaceTracking.Models;
 using VRCFaceTracking.Services;
@@ -34,7 +38,7 @@ public partial class SettingsPageViewModel : ViewModelBase, IDisposable
     private float _sliderValue;
 
     [ObservableProperty]
-    private List<GithubContributor> _contributors;
+    private List<GithubContributor>? _contributors;
 
     [ObservableProperty]
     [property: SavedSetting("AutoStartEnabled", false)]
@@ -49,51 +53,118 @@ public partial class SettingsPageViewModel : ViewModelBase, IDisposable
         set => ParameterSenderService.AllParametersRelevant = value;
     }
 
-    public IOscTarget OscTarget { get; private set;}
-    public ILibManager LibManager { get; private set;}
-    public ILocalSettingsService SettingsService { get; private set;}
-    public GithubService GithubService { get; private set;}
-    public ParameterSenderService ParameterSenderService { get; private set;}
+    public IOscTarget OscTarget { get; private set; }
+    public ILibManager LibManager { get; private set; }
+    public ILocalSettingsService SettingsService { get; private set; }
+    public GithubService GithubService { get; private set; }
+    public ParameterSenderService ParameterSenderService { get; private set; }
 
     public bool HasUpperImage => UpperImageSource is not null;
     public bool HasLowerImage => LowerImageSource is not null;
-    public WriteableBitmap UpperImageSource { get; private set; }
-    public WriteableBitmap LowerImageSource { get; private set; }
+    public WriteableBitmap? UpperImageSource { get; private set; }
+    public WriteableBitmap? LowerImageSource { get; private set; }
+
+    private readonly Action<UnifiedTrackingData> _onUnifiedDataUpdatedHandler;
+    private int _uiUpdateQueued;
+    private bool _isCleanedUp;
+    private bool _isLoadingSettings = true;
 
     public SettingsPageViewModel()
     {
-        // General/Calibration Settings
         OscTarget = Ioc.Default.GetService<IOscTarget>()!;
         GithubService = Ioc.Default.GetService<GithubService>()!;
         LibManager = Ioc.Default.GetService<ILibManager>()!;
         SettingsService = Ioc.Default.GetService<ILocalSettingsService>()!;
-        SettingsService.Load(this);
-
-        // Risky Settings
         ParameterSenderService = Ioc.Default.GetService<ParameterSenderService>()!;
+
+        _ = LoadSettingsAsync();
 
         // Initialize hardware debug streams for upper and lower face tracking
         UpperImageSource = InitializeHardwareDebugStream(UnifiedTracking.EyeImageData);
         LowerImageSource = InitializeHardwareDebugStream(UnifiedTracking.LipImageData);
 
-        UnifiedTracking.OnUnifiedDataUpdated += _ => Dispatcher.UIThread.Invoke(OnTrackingDataUpdated);
+        // Non-blocking, coalesced UI notification so the 100Hz tracking thread is NEVER stalled!
+        _onUnifiedDataUpdatedHandler = OnUnifiedDataUpdatedBackground;
+        UnifiedTracking.OnUnifiedDataUpdated += _onUnifiedDataUpdatedHandler;
 
-        PropertyChanged += (_, _) =>
+        PropertyChanged += OnSelfPropertyChanged;
+    }
+
+    private async Task LoadSettingsAsync()
+    {
+        try
         {
-            SettingsService.Save(this);
-        };
+            await SettingsService.Load(this);
+        }
+        finally
+        {
+            _isLoadingSettings = false;
+        }
+    }
+
+    private void OnSelfPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (_isLoadingSettings)
+        {
+            return;
+        }
+
+        if (e.PropertyName is nameof(IsCalibrationEnabled)
+            or nameof(IsContCalibrationEnabled)
+            or nameof(SliderValue)
+            or nameof(IsAutoStartEnabled))
+        {
+            _ = SettingsService.Save(this);
+        }
+    }
+
+    private void OnUnifiedDataUpdatedBackground(UnifiedTrackingData _)
+    {
+        if (_isCleanedUp)
+        {
+            return;
+        }
+
+        // Fast path: skip posting to UI thread completely if no hardware debug camera images exist.
+        var hasData = UnifiedTracking.EyeImageData.ImageData != null
+                      || UnifiedTracking.LipImageData.ImageData != null
+                      || UpperImageSource != null
+                      || LowerImageSource != null;
+        if (!hasData)
+        {
+            return;
+        }
+
+        if (Interlocked.Exchange(ref _uiUpdateQueued, 1) != 0)
+        {
+            return;
+        }
+
+        Dispatcher.UIThread.Post(OnTrackingDataUpdated, DispatcherPriority.Background);
+    }
+
+    public void Cleanup()
+    {
+        if (_isCleanedUp)
+        {
+            return;
+        }
+
+        _isCleanedUp = true;
+        UnifiedTracking.OnUnifiedDataUpdated -= _onUnifiedDataUpdatedHandler;
+        PropertyChanged -= OnSelfPropertyChanged;
     }
 
     ~SettingsPageViewModel()
     {
-        UnifiedTracking.OnUnifiedDataUpdated -= _ => Dispatcher.UIThread.Invoke(OnTrackingDataUpdated);
+        Cleanup();
     }
 
-    private WriteableBitmap InitializeHardwareDebugStream(VrcftImage image)
+    private static WriteableBitmap? InitializeHardwareDebugStream(VrcftImage image)
     {
         var imageSize = image.ImageSize;
 
-        if ( imageSize is { x: > 0, y: > 0 } )
+        if (imageSize is { x: > 0, y: > 0 })
         {
             return new WriteableBitmap(
                 new PixelSize(imageSize.x, imageSize.y),
@@ -105,50 +176,46 @@ public partial class SettingsPageViewModel : ViewModelBase, IDisposable
         return null;
     }
 
-    private async void OnTrackingDataUpdated()
+    private void OnTrackingDataUpdated()
     {
-        // Handle eye tracking
+        Interlocked.Exchange(ref _uiUpdateQueued, 0);
+        if (_isCleanedUp)
+        {
+            return;
+        }
+
+        // Handle eye tracking debug image
         var upperData = UnifiedTracking.EyeImageData.ImageData;
-        if ( upperData != null )
+        if (upperData != null)
         {
             UpperImageSource ??= InitializeHardwareDebugStream(UnifiedTracking.EyeImageData);
-
-            using var frameBuffer = UpperImageSource.Lock();
+            if (UpperImageSource != null)
             {
+                using var frameBuffer = UpperImageSource.Lock();
                 Marshal.Copy(upperData, 0, frameBuffer.Address, upperData.Length);
             }
         }
-        else
+        else if (UpperImageSource != null)
         {
-            // Handle device getting unplugged / destroyed / disabled
-            // Device is connected
-            if ( UpperImageSource != null )
-            {
-                UpperImageSource.Dispose();
-                UpperImageSource = null;
-            }
+            UpperImageSource.Dispose();
+            UpperImageSource = null;
         }
 
-        // Handle lip tracking
+        // Handle lip tracking debug image
         var lowerData = UnifiedTracking.LipImageData.ImageData;
-        if ( lowerData != null )
+        if (lowerData != null)
         {
             LowerImageSource ??= InitializeHardwareDebugStream(UnifiedTracking.LipImageData);
-
-            using var frameBuffer = LowerImageSource.Lock();
+            if (LowerImageSource != null)
             {
+                using var frameBuffer = LowerImageSource.Lock();
                 Marshal.Copy(lowerData, 0, frameBuffer.Address, lowerData.Length);
             }
         }
-        else
+        else if (LowerImageSource != null)
         {
-            // Handle device getting unplugged / destroyed / disabled
-            // Device is connected
-            if ( LowerImageSource != null )
-            {
-                LowerImageSource.Dispose();
-                LowerImageSource = null;
-            }
+            LowerImageSource.Dispose();
+            LowerImageSource = null;
         }
     }
 
@@ -159,7 +226,11 @@ public partial class SettingsPageViewModel : ViewModelBase, IDisposable
 
     public void Dispose()
     {
-        UpperImageSource.Dispose();
-        LowerImageSource.Dispose();
+        Cleanup();
+        UpperImageSource?.Dispose();
+        UpperImageSource = null;
+        LowerImageSource?.Dispose();
+        LowerImageSource = null;
+        GC.SuppressFinalize(this);
     }
 }

@@ -679,4 +679,13 @@
     <data name="Output_OpenFolder" xml:space="preserve">
       <value>Open Folder</value>
     </data>
+    <data name="NativeFaceTracking_Text" xml:space="preserve">
+      <value>Native VRC Face Tracking</value>
+    </data>
+    <data name="DisableOnAfkSettings.Header" xml:space="preserve">
+      <value>Disable FT on AFK</value>
+    </data>
+    <data name="DisableOnAfkSettings.Description" xml:space="preserve">
+      <value>When enabled, stops sending face tracking messages to VRChat while AFK is detected.</value>
+    </data>
 </root>

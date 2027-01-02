@@ -1,10 +1,14 @@
+#nullable enable
+
 using System;
 using System.IO;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.DependencyInjection;
+using VRCFaceTracking.Avalonia.ViewModels.SplitViewPane;
 using VRCFaceTracking.Contracts.Services;
 using VRCFaceTracking.Core.Contracts.Services;
 using VRCFaceTracking.Services;
@@ -18,6 +22,7 @@ public partial class SettingsPageView : UserControl
     private readonly IMainService _mainService;
     private readonly ComboBox _themeComboBox;
     private readonly ComboBox _langComboBox;
+    private bool _isInitializing = true;
 
     public SettingsPageView()
     {
@@ -25,38 +30,34 @@ public partial class SettingsPageView : UserControl
 
         _themeSelectorService = Ioc.Default.GetService<IThemeSelectorService>()!;
         _themeComboBox = this.Find<ComboBox>("ThemeCombo")!;
-        _themeComboBox.SelectionChanged += ThemeComboBox_SelectionChanged;
 
         _languageSelectorService = Ioc.Default.GetService<ILanguageSelectorService>()!;
         _langComboBox = this.Find<ComboBox>("LangCombo")!;
-        _langComboBox.SelectionChanged += LangComboBox_SelectionChanged;
-
-        UpdateThemes();
 
         _mainService = Ioc.Default.GetService<IMainService>()!;
 
+        UpdateThemes();
+
         if (_themeSelectorService.Theme is null)
         {
-            _themeSelectorService.SetThemeAsync(ThemeVariant.Default);
-            return;
+            _ = _themeSelectorService.SetThemeAsync(ThemeVariant.Default);
         }
 
         if (string.IsNullOrEmpty(_languageSelectorService.Language))
         {
-            _languageSelectorService.SetLanguageAsync(LanguageSelectorService.DefaultLanguage);
-            return;
+            _ = _languageSelectorService.SetLanguageAsync(LanguageSelectorService.DefaultLanguage);
         }
 
-        int index = _themeSelectorService.Theme.ToString() switch
+        var themeIndex = _themeSelectorService.Theme?.ToString() switch
         {
-            "DefaultTheme" => 0,
+            "Default" or "DefaultTheme" => 0,
             "Light" => 1,
             "Dark" => 2,
             _ => 0
         };
-        _themeComboBox.SelectedIndex = index;
+        _themeComboBox.SelectedIndex = themeIndex;
 
-        index = _languageSelectorService.Language switch
+        var langIndex = _languageSelectorService.Language switch
         {
             "DefaultLanguage" => 0,
             "en" => 1,
@@ -66,44 +67,72 @@ public partial class SettingsPageView : UserControl
             "zh" => 5,
             _ => 0
         };
-        _langComboBox.SelectedIndex = index;
+        _langComboBox.SelectedIndex = langIndex;
+
+        _isInitializing = false;
+        _themeComboBox.SelectionChanged += ThemeComboBox_SelectionChanged;
+        _langComboBox.SelectionChanged += LangComboBox_SelectionChanged;
+        DetachedFromVisualTree += OnDetachedFromVisualTree;
     }
 
-    ~SettingsPageView()
+    private void OnDetachedFromVisualTree(object? sender, VisualTreeAttachmentEventArgs e)
     {
         _themeComboBox.SelectionChanged -= ThemeComboBox_SelectionChanged;
+        _langComboBox.SelectionChanged -= LangComboBox_SelectionChanged;
+        DetachedFromVisualTree -= OnDetachedFromVisualTree;
+
+        if (DataContext is SettingsPageViewModel vm)
+        {
+            vm.Cleanup();
+        }
     }
 
     private void ThemeComboBox_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (_themeComboBox.SelectedItem is not ComboBoxItem comboBoxItem)
+        if (_isInitializing || _themeComboBox.SelectedItem is not ComboBoxItem comboBoxItem)
             return;
 
-        ThemeVariant variant = ThemeVariant.Default;
-        variant = comboBoxItem!.Name switch
+        var variant = comboBoxItem.Name switch
         {
             "DefaultTheme" => ThemeVariant.Default,
             "Light" => ThemeVariant.Light,
             "Dark" => ThemeVariant.Dark,
-            _ => variant
+            _ => ThemeVariant.Default
         };
+
+        if (Equals(_themeSelectorService.Theme, variant))
+            return;
+
         Dispatcher.UIThread.InvokeAsync(async () => await _themeSelectorService.SetThemeAsync(variant));
     }
 
     private void LangComboBox_SelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        var item = _langComboBox.SelectedItem as ComboBoxItem;
+        if (_isInitializing || _langComboBox.SelectedItem is not ComboBoxItem item || string.IsNullOrEmpty(item.Name))
+            return;
+
+        if (string.Equals(_languageSelectorService.Language, item.Name, StringComparison.OrdinalIgnoreCase))
+            return;
+
         Dispatcher.UIThread.InvokeAsync(async () =>
         {
-            await _languageSelectorService.SetLanguageAsync(item!.Name);
-            UpdateThemes();
-                RefreshLocalizedText();
+            await _languageSelectorService.SetLanguageAsync(item.Name);
+            _isInitializing = true;
+            try
+            {
+                UpdateThemes();
+            }
+            finally
+            {
+                _isInitializing = false;
+            }
+            RefreshLocalizedText();
         });
     }
+
     // 刷新界面所有本地化文本
     private void RefreshLocalizedText()
     {
-        // 直接查找主 StackPanel 并遍历其 Children
         var stackPanel = this.Content as StackPanel;
         if (stackPanel == null)
         {
@@ -158,15 +187,14 @@ public partial class SettingsPageView : UserControl
     {
         var selectedIndex = _themeComboBox.SelectedIndex;
         _themeComboBox.Items.Clear();
-        _themeComboBox.Items.Add(new ComboBoxItem { Content=Assets.Resources.Settings_Theme_Default_Content, Name="DefaultTheme" });
-        _themeComboBox.Items.Add(new ComboBoxItem { Content=Assets.Resources.Settings_Theme_Light_Content, Name="Light" });
-        _themeComboBox.Items.Add(new ComboBoxItem { Content=Assets.Resources.Settings_Theme_Dark_Content, Name="Dark" });
-        _themeComboBox.SelectedIndex = selectedIndex;
+        _themeComboBox.Items.Add(new ComboBoxItem { Content = Assets.Resources.Settings_Theme_Default_Content, Name = "DefaultTheme" });
+        _themeComboBox.Items.Add(new ComboBoxItem { Content = Assets.Resources.Settings_Theme_Light_Content, Name = "Light" });
+        _themeComboBox.Items.Add(new ComboBoxItem { Content = Assets.Resources.Settings_Theme_Dark_Content, Name = "Dark" });
+        _themeComboBox.SelectedIndex = selectedIndex >= 0 ? selectedIndex : 0;
     }
 
     private void Calibration_OnClick(object? sender, RoutedEventArgs e)
     {
-
     }
 
     private void ReInit_OnClick(object? sender, RoutedEventArgs e)
@@ -177,9 +205,6 @@ public partial class SettingsPageView : UserControl
 
     private void Reset_OnClick(object? sender, RoutedEventArgs e)
     {
-        // Create a file in the VRCFT folder called "reset"
-        // This will cause the app to reset on the next launch
-        File.Create(Path.Combine(VRCFaceTracking.Core.Utils.PersistentDataDirectory, "reset"));
+        using var _ = File.Create(Path.Combine(VRCFaceTracking.Core.Utils.PersistentDataDirectory, "reset"));
     }
 }
-
